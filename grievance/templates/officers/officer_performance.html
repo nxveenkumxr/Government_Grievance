@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Officer Performance{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="page-header mb-4">
+        <div>
+            <h2>Officer Workload &amp; Performance</h2>
+            <div class="page-header-subtitle">Monitor active field assignments, resolution throughput, and citizen satisfaction ratings</div>
+        </div>
+        {% if request.user.role == "ADMIN" %}
+        <form method="GET" class="d-flex gap-2">
+            <select name="department" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Departments</option>
+                {% for d in departments %}
+                    <option value="{{ d.id }}" {% if selected_department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.department_name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="app-card">
+        <div class="app-card-header">
+            <h5 class="mb-0 fw-bold">Field Officers Roster</h5>
+            <span class="text-muted small">{{ officer_rows|length }} officer(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Officer</th>
+                        <th>Department</th>
+                        <th>Active Cases</th>
+                        <th>Resolved / Closed</th>
+                        <th>Total Assigned</th>
+                        <th>Resolution Rate</th>
+                        <th>Avg Rating</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in officer_rows %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-dark">{{ row.officer.get_full_name|default:row.officer.username }}</div>
+                            <div class="text-muted small">{{ row.officer.email }} • {{ row.officer.phone }}</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">
+                                {{ row.officer.department.department_name|default:"Unassigned" }}
+                            </span>
+                        </td>
+                        <td><span class="badge-status status-in_progress">{{ row.active_cases }}</span></td>
+                        <td><span class="badge-status status-resolved">{{ row.resolved_cases }}</span></td>
+                        <td class="fw-semibold">{{ row.total_assigned }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1" style="height: 8px; min-width: 70px;">
+                                    <div class="progress-bar bg-success" style="width: {{ row.resolution_rate }}%"></div>
+                                </div>
+                                <span class="small fw-semibold">{{ row.resolution_rate }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if row.avg_rating %}
+                                <span class="fw-bold text-warning">★ {{ row.avg_rating }}/5</span>
+                            {% else %}
+                                <span class="text-muted small">No ratings yet</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No field officers registered for this scope yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

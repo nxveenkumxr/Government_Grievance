@@ -1,0 +1,236 @@
+{% load static %}
+<nav class="portal-navbar" role="navigation" aria-label="Main navigation">
+
+    {% if user.is_authenticated and not is_home_page %}
+    <!-- Sidebar Toggle (mobile for authenticated portal) -->
+    <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="Toggle Sidebar" aria-expanded="false" aria-controls="portal-sidebar">
+        <i class="bi bi-layout-sidebar" aria-hidden="true" style="font-size: 1.15rem;"></i>
+    </button>
+    {% endif %}
+
+    <!-- Brand -->
+    <a class="portal-brand" href="{% url 'home' %}" aria-label="CivicResolve Home">
+        <div class="portal-brand-logo" aria-hidden="true" style="background:#ffffff;border:1px solid #dbe4f0;padding:2px;">
+            <img src="{% static 'img/civic_logo.png' %}" alt="Portal Logo" style="width:100%;height:100%;object-fit:contain;">
+        </div>
+        <span class="portal-brand-title">CivicResolve</span>
+    </a>
+
+    <!-- Center Navigation Links -->
+    <div class="nav-links-center" id="public-nav-menu">
+        {% if user.is_authenticated %}
+            {% if user.role == "CITIZEN" %}
+                <a href="{% url 'dashboard' %}" class="nav-item-link">Dashboard</a>
+                <a href="{% url 'my_complaints' %}" class="nav-item-link">My Complaints</a>
+                <a href="{% url 'complaint_create' %}" class="nav-item-link">Report an Issue</a>
+            {% elif user.role == "OFFICER" %}
+                <a href="{% url 'officer_dashboard' %}" class="nav-item-link">Dashboard</a>
+                <a href="{% url 'officer_complaints' %}" class="nav-item-link">Assigned Complaints</a>
+            {% elif user.role == "ADMIN" %}
+                <a href="{% url 'admin_dashboard' %}" class="nav-item-link">Dashboard</a>
+                <a href="{% url 'search_complaints' %}" class="nav-item-link">Complaints</a>
+                <a href="{% url 'manage_users' %}" class="nav-item-link">Users</a>
+            {% else %}
+                <a href="{% url 'dashboard' %}" class="nav-item-link">Dashboard</a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'home' %}" class="nav-item-link">Home</a>
+            <a href="{% url 'home' %}#how-it-works" class="nav-item-link">How It Works</a>
+            <a href="{% url 'home' %}#about" class="nav-item-link">About</a>
+            <a href="{% url 'home' %}#contact" class="nav-item-link">Contact</a>
+            <!-- Mobile-only quick auth links -->
+            <div class="mobile-only-auth">
+                <a href="{% url 'login' %}" class="nav-item-link">Sign In</a>
+                <a href="{% url 'register' %}" class="nav-item-link font-semibold text-primary">Create Account</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Mobile Hamburger Toggle -->
+    <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+        <i class="bi bi-list" aria-hidden="true" style="font-size: 1.4rem;"></i>
+    </button>
+
+    <!-- Nav Controls -->
+    <div class="nav-controls">
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" title="Switch Dark / Light Theme" aria-label="Switch Dark / Light Theme">
+            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+        </button>
+        {% if user.is_authenticated %}
+            <!-- Notifications Bell -->
+            <a href="{% url 'notifications' %}" class="notif-btn" title="Notifications" aria-label="View Notifications">
+                <i class="bi bi-bell" aria-hidden="true" style="font-size: 1.15rem;"></i>
+                {% if global_unread_count and global_unread_count > 0 %}
+                    <span class="notif-badge" aria-label="{{ global_unread_count }} unread notifications">{{ global_unread_count }}</span>
+                {% endif %}
+            </a>
+
+            <!-- User Menu -->
+            <div class="user-menu" id="user-menu">
+                <button class="user-menu-trigger" id="user-menu-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="user-dropdown">
+                    <div class="user-avatar" aria-hidden="true">{{ user.username|make_list|first|upper }}</div>
+                    <div class="user-info">
+                        <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                        <span class="user-role-pill role-{% if user.role == 'ADMIN' %}admin{% elif user.role == 'OFFICER' %}officer{% elif user.role == 'DEPARTMENT_HEAD' %}dept{% else %}citizen{% endif %}">
+                            {% if user.role == "ADMIN" %}Admin
+                            {% elif user.role == "OFFICER" %}Officer
+                            {% elif user.role == "DEPARTMENT_HEAD" %}Dept Head
+                            {% else %}Citizen{% endif %}
+                        </span>
+                    </div>
+                    <span class="chevron-icon" aria-hidden="true">▾</span>
+                </button>
+
+                <div class="dropdown-menu" id="user-dropdown" role="menu">
+                    <div class="dropdown-header">
+                        <span class="signed-in-as">Signed in as</span>
+                        <span class="signed-username">{{ user.username }}</span>
+                        {% if user.department %}
+                            <span class="signed-dept">{{ user.department.department_name }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="dropdown-body">
+                        {% if user.role == "CITIZEN" %}
+                            <a class="dropdown-item" href="{% url 'dashboard' %}" role="menuitem">Dashboard</a>
+                            <a class="dropdown-item" href="{% url 'my_complaints' %}" role="menuitem">My Complaints</a>
+                            <a class="dropdown-item" href="{% url 'complaint_create' %}" role="menuitem">Submit Complaint</a>
+                            <a class="dropdown-item" href="{% url 'profile_settings' %}" role="menuitem">Profile Settings</a>
+                        {% elif user.role == "OFFICER" %}
+                            <a class="dropdown-item" href="{% url 'officer_dashboard' %}" role="menuitem">Dashboard</a>
+                            <a class="dropdown-item" href="{% url 'officer_complaints' %}" role="menuitem">Assigned Complaints</a>
+                            <a class="dropdown-item" href="{% url 'profile_settings' %}" role="menuitem">Profile Settings</a>
+                        {% elif user.role == "ADMIN" %}
+                            <a class="dropdown-item" href="{% url 'admin_dashboard' %}" role="menuitem">Dashboard</a>
+                            <a class="dropdown-item" href="{% url 'search_complaints' %}" role="menuitem">Complaints</a>
+                            <a class="dropdown-item" href="{% url 'manage_users' %}" role="menuitem">Users</a>
+                            <a class="dropdown-item" href="{% url 'manage_departments' %}" role="menuitem">Departments</a>
+                            <a class="dropdown-item" href="{% url 'profile_settings' %}" role="menuitem">Profile Settings</a>
+                        {% else %}
+                            <a class="dropdown-item" href="{% url 'dashboard' %}" role="menuitem">Dashboard</a>
+                            <a class="dropdown-item" href="{% url 'profile_settings' %}" role="menuitem">Profile Settings</a>
+                        {% endif %}
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item danger" href="{% url 'logout' %}" role="menuitem">Logout</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direct Logout for Authenticated -->
+            <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm d-none-mobile" style="color:#FCA5A5;border-color:rgba(252,165,165,0.3);">Logout</a>
+
+        {% else %}
+            <!-- Visitor / Guest Actions -->
+            <div class="nav-guest-actions">
+                <a href="{% url 'login' %}" class="btn-ghost">Sign In</a>
+                <a href="{% url 'register' %}" class="btn-subtle-primary">Create Account</a>
+            </div>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- Profile Modal (Role-safe user profile card) -->
+{% if user.is_authenticated %}
+<div class="modal-overlay" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-dialog" style="max-width:440px;">
+        <div class="modal-header">
+            <h5 id="profile-modal-title">My Profile</h5>
+            <button class="modal-close" onclick="closeProfileModal()" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body" style="padding:1.5rem;">
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;">
+                <div style="width:50px;height:50px;border-radius:50%;background:var(--primary-color);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.25rem;">
+                    {{ user.username|make_list|first|upper }}
+                </div>
+                <div>
+                    <h5 style="margin:0;color:var(--text-color);">{{ user.get_full_name|default:user.username }}</h5>
+                    <span class="user-role-pill role-{% if user.role == 'ADMIN' %}admin{% elif user.role == 'OFFICER' %}officer{% elif user.role == 'DEPARTMENT_HEAD' %}dept{% else %}citizen{% endif %}">
+                        Role: {{ user.get_role_display }}
+                    </span>
+                </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.75rem;font-size:0.9rem;border-top:1px solid var(--border-color);padding-top:1rem;">
+                <div><strong>Username:</strong> <span style="color:#64748B;">{{ user.username }}</span></div>
+                <div><strong>Email:</strong> <span style="color:#64748B;">{{ user.email|default:"Not specified" }}</span></div>
+                <div><strong>Phone:</strong> <span style="color:#64748B;">{{ user.phone|default:"Not specified" }}</span></div>
+                {% if user.department %}
+                <div><strong>Department:</strong> <span style="color:#64748B;">{{ user.department.department_name }}</span></div>
+                {% endif %}
+                <div><strong>Member Since:</strong> <span style="color:#64748B;">{{ user.date_joined|date:"d M Y" }}</span></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <a href="{% url 'profile_settings' %}" class="btn btn-primary btn-sm">Edit Profile</a>
+            <button class="btn btn-secondary btn-sm" onclick="closeProfileModal()">Close</button>
+            <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm">Logout</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+function openProfileModal() {
+    var modal = document.getElementById('profile-modal');
+    if (modal) {
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+}
+function closeProfileModal() {
+    var modal = document.getElementById('profile-modal');
+    if (modal) {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+}
+
+(function(){
+    // User dropdown toggle
+    var menu = document.getElementById('user-menu');
+    var trigger = document.getElementById('user-menu-trigger');
+    var dropdown = document.getElementById('user-dropdown');
+    if (menu && trigger && dropdown) {
+        trigger.addEventListener('click', function(e){
+            e.stopPropagation();
+            var open = menu.classList.toggle('open');
+            dropdown.classList.toggle('open', open);
+            trigger.setAttribute('aria-expanded', open);
+        });
+        document.addEventListener('click', function(){
+            menu.classList.remove('open');
+            dropdown.classList.remove('open');
+            trigger.setAttribute('aria-expanded', false);
+        });
+    }
+
+    // Mobile nav toggle
+    var navToggle = document.getElementById('mobile-nav-toggle');
+    var navMenu = document.getElementById('public-nav-menu');
+    if (navToggle && navMenu) {
+        navToggle.addEventListener('click', function(){
+            var open = navMenu.classList.toggle('show');
+            navToggle.setAttribute('aria-expanded', open);
+        });
+    }
+
+    // Sidebar toggle (for logged-in dashboard view)
+    var sidebarBtn = document.getElementById('sidebar-toggle-btn');
+    var sidebar = document.getElementById('portal-sidebar');
+    var overlay = document.getElementById('sidebar-overlay');
+    if (sidebarBtn && sidebar) {
+        sidebarBtn.addEventListener('click', function(){
+            var isOpen = sidebar.classList.toggle('mobile-open');
+            if (overlay) overlay.classList.toggle('visible', isOpen);
+            sidebarBtn.setAttribute('aria-expanded', isOpen);
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        });
+        if (overlay) {
+            overlay.addEventListener('click', function(){
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('visible');
+                sidebarBtn.setAttribute('aria-expanded', false);
+                document.body.style.overflow = '';
+            });
+        }
+    }
+})();
+</script>

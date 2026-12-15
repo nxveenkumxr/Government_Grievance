@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block title %}Reports &amp; Analytics | CivicResolve{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+
+    <!-- Header Navigation -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Executive Reports & Analytics</h2>
+            <p class="text-muted small mb-0">Cross-departmental performance monitoring, citizen grievance volume, and exportable audit documents</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'export_complaints_csv' %}?department={{ selected_department }}&status={{ selected_status }}&priority={{ selected_priority }}&from_date={{ from_date }}&to_date={{ to_date }}&search={{ search|urlencode }}" class="btn btn-success">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+            </a>
+            <a href="{% url 'export_complaints_pdf' %}?department={{ selected_department }}&status={{ selected_status }}&priority={{ selected_priority }}&from_date={{ from_date }}&to_date={{ to_date }}&search={{ search|urlencode }}" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="app-card mb-4">
+        <div class="app-card-header bg-white">
+            <h5 class="fw-bold mb-0"><i class="bi bi-funnel text-primary me-2"></i>Filter Report Parameters</h5>
+        </div>
+        <div class="app-card-body p-4">
+            <form method="GET">
+                <div class="row g-3">
+                    <!-- Department -->
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label" for="reportDept">Department</label>
+                        <select name="department" id="reportDept" class="form-select">
+                            <option value="">All Departments</option>
+                            {% for dept in departments %}
+                                <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ dept.department_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label" for="reportStatus">Status</label>
+                        <select name="status" id="reportStatus" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="PENDING" {% if selected_status == "PENDING" %}selected{% endif %}>Pending</option>
+                            <option value="ASSIGNED" {% if selected_status == "ASSIGNED" %}selected{% endif %}>Assigned</option>
+                            <option value="IN_PROGRESS" {% if selected_status == "IN_PROGRESS" %}selected{% endif %}>In Progress</option>
+                            <option value="RESOLVED" {% if selected_status == "RESOLVED" %}selected{% endif %}>Resolved</option>
+                            <option value="REJECTED" {% if selected_status == "REJECTED" %}selected{% endif %}>Rejected</option>
+                            <option value="CLOSED" {% if selected_status == "CLOSED" %}selected{% endif %}>Closed</option>
+                        </select>
+                    </div>
+
+                    <!-- Priority -->
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label" for="reportPriority">Priority</label>
+                        <select name="priority" id="reportPriority" class="form-select">
+                            <option value="">All Priorities</option>
+                            <option value="LOW" {% if selected_priority == "LOW" %}selected{% endif %}>Low</option>
+                            <option value="MEDIUM" {% if selected_priority == "MEDIUM" %}selected{% endif %}>Medium</option>
+                            <option value="HIGH" {% if selected_priority == "HIGH" %}selected{% endif %}>High</option>
+                            <option value="EMERGENCY" {% if selected_priority == "EMERGENCY" %}selected{% endif %}>Emergency</option>
+                        </select>
+                    </div>
+
+                    <!-- From Date -->
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label" for="reportFromDate">From Date</label>
+                        <input type="date" name="from_date" id="reportFromDate" class="form-control" value="{{ from_date }}">
+                    </div>
+
+                    <!-- To Date -->
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label" for="reportToDate">To Date</label>
+                        <input type="date" name="to_date" id="reportToDate" class="form-control" value="{{ to_date }}">
+                    </div>
+
+                    <!-- Complaint Search -->
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label" for="reportSearch">Complaint Reference</label>
+                        <input type="text" name="search" id="reportSearch" class="form-control" placeholder="e.g. GRV000001" value="{{ search }}">
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-filter me-1"></i>Apply Filters
+                    </button>
+                    <a href="{% url 'admin_reports' %}" class="btn btn-outline-secondary">
+                        Clear Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="row g-3 mb-4">
+        <!-- Total -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div>
+                        <div class="stat-title">Filtered Grievances</div>
+                        <div class="stat-number text-primary">{{ total|default:0 }}</div>
+                    </div>
+                    <div class="stat-icon-box stat-icon-blue">
+                        <i class="bi bi-folder-check"></i>
+                    </div>
+                </div>
+                <div class="stat-footer-text">
+                    <span>Matching active criteria</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div>
+                        <div class="stat-title">Pending</div>
+                        <div class="stat-number text-warning">{{ pending|default:0 }}</div>
+                    </div>
+                    <div class="stat-icon-box stat-icon-yellow">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                </div>
+                <div class="stat-footer-text">
+                    <span class="badge bg-warning-subtle text-warning">Awaiting action</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- In Progress -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div>
+                        <div class="stat-title">In Progress</div>
+                        <div class="stat-number text-info">{{ progress|default:0 }}</div>
+                    </div>
+                    <div class="stat-icon-box stat-icon-cyan">
+                        <i class="bi bi-gear-wide"></i>
+                    </div>
+                </div>
+                <div class="stat-footer-text">
+                    <span class="badge bg-info-subtle text-info">Under active investigation</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resolved -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div>
+                        <div class="stat-title">Resolved</div>
+                        <div class="stat-number text-success">{{ resolved|default:0 }}</div>
+                    </div>
+                    <div class="stat-icon-box stat-icon-green">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                </div>
+                <div class="stat-footer-text">
+                    <span class="badge bg-success-subtle text-success">Redressal complete</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Charts Row -->
+    <div class="row g-4 mb-4">
+        <!-- Status Doughnut Chart -->
+        <div class="col-lg-6">
+            <div class="app-card h-100">
+                <div class="app-card-header">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Status Distribution</h5>
+                </div>
+                <div class="app-card-body d-flex flex-column align-items-center justify-content-center" style="min-height: 340px;">
+                    <div style="width: 100%; height: 280px;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Priority Bar Chart -->
+        <div class="col-lg-6">
+            <div class="app-card h-100">
+                <div class="app-card-header">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill text-danger me-2"></i>Priority Severity Spectrum</h5>
+                </div>
+                <div class="app-card-body" style="min-height: 340px;">
+                    <div style="width: 100%; height: 280px;">
+                        <canvas id="priorityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Volume Summary Table -->
+    <div class="app-card mb-4">
+        <div class="app-card-header">
+            <h5 class="fw-bold mb-0"><i class="bi bi-building-check text-primary me-2"></i>Department-wise Grievance Volume</h5>
+        </div>
+        <div class="app-card-body p-0">
+            <div class="table-responsive">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Department Name</th>
+                            <th class="text-end">Registered Grievance Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in department_data %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ item.department.department_name }}</div>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-primary fs-6 px-3 py-1">{{ item.count }}</span>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2" class="text-center py-4 text-muted">No department records found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Filtered Complaints Table -->
+    <div class="app-card">
+        <div class="app-card-header">
+            <h5 class="fw-bold mb-0"><i class="bi bi-table text-primary me-2"></i>Detailed Grievance Roster</h5>
+            <small class="text-muted">Filtered Records: {{ complaints|length }}</small>
+        </div>
+
+        <div class="app-card-body p-0">
+            {% if complaints %}
+                <div class="table-responsive">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>Complaint ID</th>
+                                <th>Citizen</th>
+                                <th>Grievance Title</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Created Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in complaints %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'track_complaint' c.complaint_id %}" class="complaint-code">
+                                            {{ c.complaint_id }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">{{ c.citizen.username }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark text-truncate" style="max-width: 260px;">{{ c.title }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            {{ c.department.department_name }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-status status-{{ c.status|lower }}">
+                                            {{ c.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-priority priority-{{ c.priority|lower }}">
+                                            {{ c.get_priority_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ c.created_at|date:"d-m-Y" }}</small>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% include "includes/pagination.html" with page_obj=complaints %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <h5 class="fw-bold">No Grievances Found</h5>
+                    <p class="text-muted">No complaints match your report filter criteria.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // 1. Status Pie / Doughnut Chart
+    const statusCtx = document.getElementById("statusChart");
+    if (statusCtx) {
+        new Chart(statusCtx, {
+            type: "doughnut",
+            data: {
+                labels: ["Pending", "Assigned", "In Progress", "Resolved", "Rejected"],
+                datasets: [{
+                    data: [
+                        {{ pending|default:0 }},
+                        {{ assigned|default:0 }},
+                        {{ progress|default:0 }},
+                        {{ resolved|default:0 }},
+                        {{ rejected|default:0 }}
+                    ],
+                    backgroundColor: [
+                        "#f59e0b",
+                        "#8b5cf6",
+                        "#0284c7",
+                        "#10b981",
+                        "#ef4444"
+                    ],
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            boxWidth: 12,
+                            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
+                        }
+                    }
+                },
+                cutout: "60%"
+            }
+        });
+    }
+
+    // 2. Priority Bar Chart
+    const priorityCtx = document.getElementById("priorityChart");
+    if (priorityCtx) {
+        new Chart(priorityCtx, {
+            type: "bar",
+            data: {
+                labels: ["Low", "Medium", "High", "Emergency"],
+                datasets: [{
+                    label: "Complaints",
+                    data: [
+                        {{ low|default:0 }},
+                        {{ medium|default:0 }},
+                        {{ high|default:0 }},
+                        {{ emergency|default:0 }}
+                    ],
+                    backgroundColor: [
+                        "#94a3b8",
+                        "#f59e0b",
+                        "#f97316",
+                        "#ef4444"
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

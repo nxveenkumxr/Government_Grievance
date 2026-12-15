@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Administration Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+    <!-- Header per Section 22 -->
+    <div class="dashboard-header">
+        <div class="dashboard-header-text">
+            <h1 class="dashboard-title">Administration Dashboard</h1>
+            <p class="dashboard-subtitle">System-wide monitoring, user governance, and departmental complaint tracking.</p>
+        </div>
+        <div class="dashboard-header-actions">
+            <a href="{% url 'manage_users' %}" class="btn btn-outline">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <span>Manage Users</span>
+            </a>
+            <a href="{% url 'reports' %}" class="btn btn-primary">
+                <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                <span>Reports &amp; Analytics</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Cards per prompt: Total Complaints, Pending, In Progress, Resolved, Users -->
+    <div class="metrics-grid mb-4">
+        <div class="metric-card">
+            <div class="metric-label">Total Complaints</div>
+            <div class="metric-value text-primary">{{ total_complaints|default:0 }}</div>
+            <div class="metric-hint">All recorded complaints</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Pending</div>
+            <div class="metric-value text-warning">{{ pending|default:0 }}</div>
+            <div class="metric-hint">Awaiting allocation or action</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">In Progress</div>
+            <div class="metric-value text-info">{{ in_progress|default:progress|default:0 }}</div>
+            <div class="metric-hint">Under active investigation</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Resolved</div>
+            <div class="metric-value text-success">{{ resolved|default:0 }}</div>
+            <div class="metric-hint">Successfully completed cases</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Users</div>
+            <div class="metric-value text-primary">{{ total_users|default:0 }}</div>
+            <div class="metric-hint">Registered accounts</div>
+        </div>
+    </div>
+
+    <!-- Recent Complaints Section per Section 22 -->
+    <div class="content-card mb-4">
+        <div class="content-card-header">
+            <div>
+                <h2 class="card-heading">Recent Complaints</h2>
+                <p class="card-subheading">Latest civic complaints submitted across all departments.</p>
+            </div>
+            <a href="{% url 'search_complaints' %}" class="btn btn-outline btn-sm">All Complaints</a>
+        </div>
+
+        {% if recent_complaints %}
+        <div class="table-responsive">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Citizen</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Submitted</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in recent_complaints %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'complaint_detail' c.complaint_id %}" class="complaint-ref-link">
+                                {{ c.complaint_id }}
+                            </a>
+                        </td>
+                        <td>
+                            <div class="table-main-text">{{ c.citizen.get_full_name|default:c.citizen.username }}</div>
+                            <div class="table-sub-text">{{ c.citizen.email|default:c.citizen.username }}</div>
+                        </td>
+                        <td>
+                            <span class="category-pill">{{ c.department.department_name }}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ c.status|lower }}">{{ c.get_status_display }}</span>
+                        </td>
+                        <td>
+                            <span class="badge-priority priority-{{ c.priority|lower }}">{{ c.get_priority_display }}</span>
+                        </td>
+                        <td class="text-muted text-sm" style="white-space: nowrap;">
+                            {{ c.created_at|date:"d M Y" }}
+                        </td>
+                        <td class="text-right">
+                            <a href="{% url 'complaint_detail' c.complaint_id %}" class="btn btn-outline btn-sm">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state-card">
+            <div class="empty-icon-circle">
+                <i class="bi bi-inbox" aria-hidden="true"></i>
+            </div>
+            <h3 class="empty-title">No complaints lodged</h3>
+            <p class="empty-desc">No complaints have been recorded in the platform yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Users Section per prompt -->
+    {% if recent_users %}
+    <div class="content-card mb-4">
+        <div class="content-card-header">
+            <div>
+                <h2 class="card-heading">Recent Users</h2>
+                <p class="card-subheading">Newly registered citizens and administrative accounts.</p>
+            </div>
+            <a href="{% url 'manage_users' %}" class="btn btn-outline btn-sm">All Users</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in recent_users %}
+                    <tr>
+                        <td>
+                            <div class="table-main-text">{{ u.get_full_name|default:u.username }}</div>
+                            <div class="table-sub-text">@{{ u.username }}</div>
+                        </td>
+                        <td>
+                            <span class="user-role-pill role-{% if u.role == 'ADMIN' %}admin{% elif u.role == 'OFFICER' %}officer{% elif u.role == 'DEPARTMENT_HEAD' %}dept{% else %}citizen{% endif %}">
+                                {{ u.get_role_display }}
+                            </span>
+                        </td>
+                        <td class="text-muted text-sm">{{ u.email|default:"Not specified" }}</td>
+                        <td class="text-muted text-sm">{{ u.phone|default:"Not specified" }}</td>
+                        <td class="text-muted text-sm" style="white-space: nowrap;">{{ u.date_joined|date:"d M Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Department Summary Section -->
+    {% if department_summary %}
+    <div class="content-card">
+        <div class="content-card-header">
+            <div>
+                <h2 class="card-heading">Department Redressal Overview</h2>
+                <p class="card-subheading">Breakdown of complaints across municipal departments.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th class="text-center">Total Cases</th>
+                        <th class="text-center">Pending</th>
+                        <th class="text-center">Resolved</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in department_summary %}
+                    <tr>
+                        <td>
+                            <div class="table-main-text">{{ d.name }}</div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge badge-neutral">{{ d.total }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="status-badge status-pending">{{ d.pending }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="status-badge status-resolved">{{ d.resolved }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted" style="padding: 2rem;">No department data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

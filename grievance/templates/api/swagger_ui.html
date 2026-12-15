@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicResolve API Documentation</title>
+    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+    <style>
+        body { margin: 0; background: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+        .topbar-banner {
+            background: #12355B; color: #fff; padding: 14px 24px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .topbar-banner h1 { font-size: 1.1rem; margin: 0; font-weight: 700; }
+        .topbar-banner a { color: #93c5fd; text-decoration: none; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="topbar-banner">
+        <h1>CivicResolve REST API v1 — OpenAPI Documentation</h1>
+        <a href="/api/v1/schema/">Raw OpenAPI JSON</a>
+    </div>
+    <div id="swagger-ui"></div>
+    <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <script>
+        window.onload = function() {
+            SwaggerUIBundle({
+                url: "{% url 'api-schema' %}",
+                dom_id: '#swagger-ui',
+                presets: [SwaggerUIBundle.presets.apis],
+                layout: "BaseLayout"
+            });
+        };
+    </script>
+</body>
+</html>

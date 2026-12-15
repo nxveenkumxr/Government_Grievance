@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/civic_background"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/civic_brand_bg"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:subtitle="GPS Field Visit Logs &amp; Site Verification"
+        app:subtitleTextColor="#CBD5E1"
+        app:title="Field Visits"
+        app:titleTextColor="@color/white" />
+
+    <ProgressBar
+        android:id="@+id/progressVisits"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="16dp"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvVisits"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="12dp" />
+
+    <TextView
+        android:id="@+id/tvEmptyVisits"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="24dp"
+        android:text="No field visits logged yet. Open an assigned complaint to GPS check-in."
+        android:textColor="@color/civic_text_muted"
+        android:visibility="gone" />
+
+</LinearLayout>

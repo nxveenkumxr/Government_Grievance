@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Search Complaints{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1"><i class="bi bi-search text-primary me-2"></i>Search Complaints</h2>
+        <p class="text-muted small mb-0">Search through complaints matching keyword titles, reference IDs, departments, and priority levels</p>
+    </div>
+
+    <!-- Search Toolbar Card -->
+    <div class="app-card mb-4">
+        <div class="app-card-body p-4">
+            <form method="GET" action="{% url 'search_complaints' %}" class="row g-3 align-items-end">
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label" for="searchQ">Keyword or Reference ID</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" name="q" id="searchQ" class="form-control border-start-0" placeholder="e.g. GRV000001 or Water leak..." value="{{ request.GET.q }}">
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label" for="searchDept">Department</label>
+                    <select name="department" id="searchDept" class="form-select">
+                        <option value="">All Departments</option>
+                        {% for d in departments %}
+                            <option value="{{ d.id }}" {% if request.GET.department == d.id|stringformat:"s" %}selected{% endif %}>
+                                {{ d.department_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label" for="searchStatus">Status</label>
+                    <select name="status" id="searchStatus" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="PENDING" {% if request.GET.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                        <option value="ASSIGNED" {% if request.GET.status == 'ASSIGNED' %}selected{% endif %}>Assigned</option>
+                        <option value="IN_PROGRESS" {% if request.GET.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                        <option value="RESOLVED" {% if request.GET.status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                        <option value="REJECTED" {% if request.GET.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                        <option value="CLOSED" {% if request.GET.status == 'CLOSED' %}selected{% endif %}>Closed</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                    {% if request.GET.q or request.GET.department or request.GET.status %}
+                        <a href="{% url 'search_complaints' %}" class="btn btn-outline-secondary" title="Clear">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="app-card">
+        <div class="app-card-header">
+            <h5 class="fw-bold mb-0">Search Results</h5>
+            <small class="text-muted">Found {{ complaints.paginator.count }} matching record(s)</small>
+        </div>
+
+        <div class="app-card-body p-0">
+            {% if complaints %}
+                <div class="table-responsive">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>Complaint ID</th>
+                                <th>Title & Location</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Date</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in complaints %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'track_complaint' c.complaint_id %}" class="complaint-code">
+                                            {{ c.complaint_id }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ c.title }}</div>
+                                        <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ c.location }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            {{ c.department.department_name }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-status status-{{ c.status|lower }}">
+                                            {{ c.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-priority priority-{{ c.priority|lower }}">
+                                            {{ c.get_priority_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ c.created_at|date:"d M Y" }}</small>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{% url 'track_complaint' c.complaint_id %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-geo-alt-fill me-1"></i>Track
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% include "includes/pagination.html" with page_obj=complaints %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <h5 class="fw-bold">No Records Match Search</h5>
+                    <p class="text-muted">Try adjusting your keywords or clearing selected filters.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

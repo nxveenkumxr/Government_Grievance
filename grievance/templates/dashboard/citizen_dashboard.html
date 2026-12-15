@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+    <!-- Greeting Header -->
+    <div class="dashboard-header">
+        <div class="dashboard-header-text">
+            <h1 class="dashboard-title">
+                Good morning, {{ request.user.first_name|default:request.user.username }}
+            </h1>
+            <p class="dashboard-subtitle">Here's an overview of your complaints.</p>
+        </div>
+        <div class="dashboard-header-actions">
+            <a href="{% url 'complaint_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                <span>Report an Issue</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 Summary Cards -->
+    <div class="metrics-grid mb-4">
+        <div class="metric-card">
+            <div class="metric-label">Total Complaints</div>
+            <div class="metric-value">{{ total|default:0 }}</div>
+            <div class="metric-hint">All submitted requests</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Pending</div>
+            <div class="metric-value text-warning">{{ pending|default:0 }}</div>
+            <div class="metric-hint">Awaiting review / assignment</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">In Progress</div>
+            <div class="metric-value text-info">{{ progress|default:0 }}</div>
+            <div class="metric-hint">Currently under investigation</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Resolved</div>
+            <div class="metric-value text-success">{{ resolved|default:0 }}</div>
+            <div class="metric-hint">Successfully addressed</div>
+        </div>
+    </div>
+
+    <!-- Recent Complaints Table -->
+    <div class="content-card">
+        <div class="content-card-header">
+            <div>
+                <h2 class="card-heading">Recent Complaints</h2>
+                <p class="card-subheading">Track your most recently lodged complaints and updates.</p>
+            </div>
+            {% if recent_complaints %}
+            <a href="{% url 'my_complaints' %}" class="btn btn-outline btn-sm">View All</a>
+            {% endif %}
+        </div>
+
+        {% if recent_complaints %}
+        <div class="table-responsive">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Complaint</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Updated</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in recent_complaints %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'track_complaint' c.complaint_id %}" class="complaint-ref-link">
+                                {{ c.complaint_id }}
+                            </a>
+                        </td>
+                        <td>
+                            <div class="table-main-text">{{ c.title }}</div>
+                            <div class="table-sub-text">{{ c.location }}</div>
+                        </td>
+                        <td>
+                            <span class="category-pill">{{ c.department.department_name }}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ c.status|lower }}">{{ c.get_status_display }}</span>
+                        </td>
+                        <td class="text-muted text-sm">
+                            {{ c.updated_at|default:c.created_at|date:"d M Y" }}
+                        </td>
+                        <td class="text-right">
+                            <a href="{% url 'track_complaint' c.complaint_id %}" class="btn btn-outline btn-sm">
+                                Track
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Empty State per prompt -->
+        <div class="empty-state-card">
+            <div class="empty-icon-circle">
+                <i class="bi bi-inbox" aria-hidden="true"></i>
+            </div>
+            <h3 class="empty-title">No complaints yet</h3>
+            <p class="empty-desc">Your submitted complaints will appear here.</p>
+            <a href="{% url 'complaint_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                <span>Report an Issue</span>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

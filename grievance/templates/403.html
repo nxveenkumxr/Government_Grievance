@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Access Restricted (403) | CivicResolve{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8 text-center">
+            <div class="app-card p-5 border-danger border-opacity-25 shadow-lg">
+                <div class="stat-icon-box stat-icon-red mx-auto mb-4" style="width: 80px; height: 80px; font-size: 2.5rem; border-radius: 50%;">
+                    <i class="bi bi-shield-x"></i>
+                </div>
+                <h2 class="fw-bold text-dark mb-2">403 - Access Prohibited</h2>
+                <p class="text-muted mb-4">
+                    Your current account role (<strong>{{ request.user.get_role_display|default:request.user.role }}</strong>) does not have authorisation to view this departmental administrative resource.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary px-4 py-2">
+                        <i class="bi bi-house-door-fill me-1"></i>Return to Safe Dashboard
+                    </a>
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary px-4 py-2">
+                        <i class="bi bi-arrow-left me-1"></i>Go Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

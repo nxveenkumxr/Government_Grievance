@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Update Complaint Status{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{% url 'officer_dashboard' %}" class="back-btn">← Back to Officer Dashboard</a>
+        <h2>
+            Update Complaint Status
+            <span class="badge badge-primary" style="font-family: monospace; font-size: 0.9rem; letter-spacing: 0.05em;">{{ complaint.complaint_id }}</span>
+        </h2>
+        <div class="page-header-subtitle">Review complaint specifics, update progress status, and record official resolution findings.</div>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'track_complaint' complaint.complaint_id %}" class="btn btn-outline-primary">
+            Track Complaint
+        </a>
+    </div>
+</div>
+
+<div class="grid-2" style="align-items: start; gap: 1.5rem;">
+    <!-- Complaint Dossier / Details -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <span style="font-size: 0.8rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em;">COMPLAINT INFORMATION</span>
+                <h5 style="margin: 0.2rem 0 0 0;">{{ complaint.title }}</h5>
+            </div>
+            <span class="badge-priority priority-{{ complaint.priority|lower }}">{{ complaint.get_priority_display }}</span>
+        </div>
+
+        <div class="card-body">
+            <div class="form-group mb-3">
+                <span class="detail-label" style="font-weight: 600; font-size: 0.85rem; color: #64748B;">Description</span>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: var(--radius-sm); padding: 0.85rem; font-size: 0.9rem; line-height: 1.5; margin-top: 0.25rem;">
+                    {{ complaint.description }}
+                </div>
+            </div>
+
+            <div class="detail-grid detail-grid-2 mb-3">
+                <div>
+                    <span style="font-size: 0.8rem; color: #64748B; font-weight: 600;">Complaint ID</span>
+                    <div style="font-weight: 700; color: var(--primary-color); font-family: monospace;">{{ complaint.complaint_id }}</div>
+                </div>
+                <div>
+                    <span style="font-size: 0.8rem; color: #64748B; font-weight: 600;">Citizen / Complainant</span>
+                    <div style="font-weight: 600; color: var(--text-color);">
+                        {{ complaint.citizen.get_full_name|default:complaint.citizen.username }}
+                        <span style="font-size: 0.8rem; color: #64748B; display: block;">{{ complaint.citizen.phone|default:complaint.citizen.email }}</span>
+                    </div>
+                </div>
+                <div>
+                    <span style="font-size: 0.8rem; color: #64748B; font-weight: 600;">Category / Department</span>
+                    <div style="font-weight: 600; color: var(--text-color);">{{ complaint.department.department_name }}</div>
+                </div>
+                <div>
+                    <span style="font-size: 0.8rem; color: #64748B; font-weight: 600;">Incident Location</span>
+                    <div style="font-weight: 600; color: var(--text-color);">{{ complaint.location }}</div>
+                </div>
+                <div>
+                    <span style="font-size: 0.8rem; color: #64748B; font-weight: 600;">Submitted Date</span>
+                    <div style="font-weight: 600; color: var(--text-color);">{{ complaint.created_at|date:"d M Y, h:i A" }}</div>
+                </div>
+                <div>
+                    <span style="font-size: 0.8rem; color: #64748B; font-weight: 600;">Current Status</span>
+                    <div><span class="status-badge status-{{ complaint.status|lower }}">{{ complaint.get_status_display }}</span></div>
+                </div>
+            </div>
+
+            {% if complaint.image %}
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                <span style="font-size: 0.8rem; color: #64748B; font-weight: 600; display: block; margin-bottom: 0.5rem;">Citizen Uploaded Image</span>
+                <a href="{{ complaint.image.url }}" target="_blank">
+                    <img src="{{ complaint.image.url }}" alt="Uploaded Evidence" style="max-height: 200px; width: 100%; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Officer Action & Update Form -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Update Complaint</h5>
+            <span class="status-badge status-{{ complaint.status|lower }}">Current: {{ complaint.get_status_display }}</span>
+        </div>
+
+        <div class="card-body">
+            {% if form.errors %}
+            <div class="alert alert-danger mb-4">
+                <strong>Please correct the errors below:</strong>
+                {{ form.errors }}
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-group mb-3">
+                    <label class="form-label" for="id_status" style="font-weight: 600; color: var(--text-color);">
+                        Update Status <span style="color: var(--danger-color);">*</span>
+                    </label>
+                    <select name="status" id="id_status" class="form-control form-select" required>
+                        {% for value, label in form.fields.status.choices %}
+                            <option value="{{ value }}" {% if complaint.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-hint" style="font-size: 0.8rem; color: #64748B; margin-top: 0.35rem;">
+                        Select the progressive state of grievance resolution.
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label" for="id_resolution_remarks" style="font-weight: 600; color: var(--text-color);">
+                        Resolution Remarks
+                    </label>
+                    <textarea name="resolution_remarks" id="id_resolution_remarks" rows="5" class="form-control" placeholder="Provide investigation findings, corrective action taken, or rationale for resolution or rejection...">{{ complaint.resolution_remarks|default:'' }}</textarea>
+                    <div class="form-hint" style="font-size: 0.8rem; color: #64748B; margin-top: 0.35rem;">
+                        These remarks will be visible to the citizen and logged permanently in the audit history.
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="form-label" for="id_resolved_image" style="font-weight: 600; color: var(--text-color);">
+                        Work Completion Proof / Evidence (Optional)
+                    </label>
+                    <input type="file" name="resolved_image" id="id_resolved_image" class="form-control" accept=".png,.jpg,.jpeg,.webp,.pdf">
+                    {% if complaint.resolved_image %}
+                    <div style="margin-top: 0.5rem; font-size: 0.82rem; color: #16A34A;">
+                        Current proof uploaded: <a href="{{ complaint.resolved_image.url }}" target="_blank">View Image</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; align-items: center; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        Save Update
+                    </button>
+                    <a href="{% url 'officer_dashboard' %}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">சிவிக் கனெக்ட்</string>
+    <string name="app_tagline">அரசு பொதுப் புகார் மற்றும் தீர்வு தளம்</string>
+    <string name="nav_dashboard">முகப்பு</string>
+    <string name="nav_complaints">புகார்கள்</string>
+    <string name="nav_new_complaint">புதிய புகார்</string>
+    <string name="nav_visits">களப் பார்வை</string>
+    <string name="nav_officers">அதிகாரிகள்</string>
+    <string name="nav_reports">அறிக்கைகள்</string>
+    <string name="nav_users">பயனர்கள்</string>
+    <string name="nav_departments">துறைகள்</string>
+    <string name="nav_notifications">அறிவிப்புகள்</string>
+    <string name="nav_profile">சுயவிவரம்</string>
+
+    <string name="action_sign_in">உள்நுழைய</string>
+    <string name="action_forgot_password">கடவுச்சொல் மறந்ததா?</string>
+    <string name="action_public_track">பொது புகார் கண்காணிப்பு</string>
+    <string name="action_save_draft">ஆஃப்லைன் வரைவாக சேமி</string>
+    <string name="action_sync_now">இணைப்பை புதுப்பி</string>
+    <string name="help_and_faq">உதவி, கேள்விகள் &amp; விதிகள்</string>
+    <string name="language_toggle">மொழி: தமிழ் / English</string>
+    <string name="theme_toggle">தோற்றம்: ஒளி / இருள்</string>
+</resources>

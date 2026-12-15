@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Complaint Feedback{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Complaint Feedback</h2>
+
+    <p>
+        <strong>Complaint ID:</strong>
+        {{ complaint.complaint_id }}
+    </p>
+
+    <p>
+        <strong>Title:</strong>
+        {{ complaint.title }}
+    </p>
+
+    <hr>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">
+                Rating
+            </label>
+
+            {{ form.feedback_rating }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Feedback
+            </label>
+
+            {{ form.feedback_comment }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Submit Feedback
+        </button>
+
+        <a href="{% url 'complaint_detail' complaint_id=complaint.complaint_id %}"
+           class="btn btn-secondary">
+            Back
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

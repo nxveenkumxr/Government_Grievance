@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Manage Users{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h2>User &amp; Role Administration</h2>
+        <div class="page-header-subtitle">Oversee registered citizen accounts, department heads, and field officers</div>
+    </div>
+    <span class="badge badge-primary" style="font-size:.85rem;padding:6px 16px;">Total: {{ total_users|default:0 }}</span>
+</div>
+
+<!-- KPI Cards -->
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <div>
+                <div class="stat-title">Total Users</div>
+                <div class="stat-number num-primary">{{ total_users|default:0 }}</div>
+            </div>
+            <div class="stat-icon-box icon-blue">
+                <i class="bi bi-people" aria-hidden="true" style="font-size: 1.25rem;"></i>
+            </div>
+        </div>
+        <div class="stat-footer">All portal accounts</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <div>
+                <div class="stat-title">Citizens</div>
+                <div class="stat-number num-success">{{ total_citizens|default:0 }}</div>
+            </div>
+            <div class="stat-icon-box icon-green">
+                <i class="bi bi-person" aria-hidden="true" style="font-size: 1.25rem;"></i>
+            </div>
+        </div>
+        <div class="stat-footer">Public complainants</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <div>
+                <div class="stat-title">Field Officers</div>
+                <div class="stat-number num-purple">{{ total_officers|default:0 }}</div>
+            </div>
+            <div class="stat-icon-box icon-purple">
+                <i class="bi bi-person-badge" aria-hidden="true" style="font-size: 1.25rem;"></i>
+            </div>
+        </div>
+        <div class="stat-footer">Complaint investigators</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <div>
+                <div class="stat-title">Department Heads</div>
+                <div class="stat-number num-warning">{{ total_heads|default:0 }}</div>
+            </div>
+            <div class="stat-icon-box icon-yellow">
+                <i class="bi bi-building" aria-hidden="true" style="font-size: 1.25rem;"></i>
+            </div>
+        </div>
+        <div class="stat-footer">Departmental administrators</div>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form method="GET">
+        <div class="filter-row">
+            <div class="filter-field">
+                <label for="userSearch">Search Users</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                    </span>
+                    <input type="text" name="search" id="userSearch" class="form-control" placeholder="Username or Email..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="filter-field">
+                <label for="roleFilter">Account Role</label>
+                <select name="role" id="roleFilter" class="form-select">
+                    <option value="">All Roles</option>
+                    <option value="ADMIN" {% if selected_role == "ADMIN" %}selected{% endif %}>Admin</option>
+                    <option value="DEPARTMENT_HEAD" {% if selected_role == "DEPARTMENT_HEAD" %}selected{% endif %}>Department Head</option>
+                    <option value="OFFICER" {% if selected_role == "OFFICER" %}selected{% endif %}>Officer</option>
+                    <option value="CITIZEN" {% if selected_role == "CITIZEN" %}selected{% endif %}>Citizen</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="deptFilter">Department</label>
+                <select name="department" id="deptFilter" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for d in departments %}
+                        <option value="{{ d.id }}" {% if selected_department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.department_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="statusUserFilter">Status</label>
+                <select name="status" id="statusUserFilter" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                {% if search or selected_role or selected_department or selected_status %}
+                    <a href="{% url 'manage_users' %}" class="btn btn-outline-secondary">Clear</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Users Table -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h5>Registered User Accounts</h5>
+            <div class="card-header-subtitle">Showing {{ users|length }} matching profiles</div>
+        </div>
+    </div>
+    <div class="card-body-flush">
+        {% if users %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>User Profile</th>
+                        <th>Email &amp; Phone</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th style="text-align:right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>
+                            <div class="d-flex items-center gap-3">
+                                <div class="user-avatar" style="width:38px;height:38px;font-size:.9rem;background:var(--gradient-primary);">{{ u.username|make_list|first|upper }}</div>
+                                <div>
+                                    <div class="font-bold text-dark">{{ u.get_full_name|default:u.username }}</div>
+                                    <div class="text-xs text-muted font-mono">@{{ u.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="text-sm text-dark">{{ u.email|default:"-" }}</div>
+                            <div class="text-xs text-muted">{{ u.phone|default:"" }}</div>
+                        </td>
+                        <td>
+                            <span class="badge role-{{ u.role|lower }}">{{ u.get_role_display|default:u.role }}</span>
+                        </td>
+                        <td>
+                            {% if u.department %}
+                                <span class="badge badge-neutral">{{ u.department.department_name }}</span>
+                            {% else %}
+                                <span class="text-muted text-sm">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge badge-success">Active</span>
+                            {% else %}
+                                <span class="badge badge-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="text-sm text-muted">{{ u.date_joined|date:"d M Y" }}</span></td>
+                        <td style="text-align:right;">
+                            <a href="{% url 'edit_user' u.id %}" class="btn btn-outline-primary btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "includes/pagination.html" with page_obj=users %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="bi bi-people" aria-hidden="true" style="font-size: 2rem;"></i>
+            </div>
+            <h5>No Users Found</h5>
+            <p>No user accounts matched the filter criteria.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

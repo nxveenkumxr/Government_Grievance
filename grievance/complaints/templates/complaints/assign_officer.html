@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Assign Officer</title>
+</head>
+<body>
+
+<h2>Assign Officer</h2>
+
+<p>
+Complaint :
+{{ complaint.complaint_id }}
+</p>
+
+<form method="POST">
+
+{% csrf_token %}
+
+{{ form.as_p }}
+
+<button type="submit">
+
+Assign
+
+</button>
+
+</form>
+
+</body>
+</html>

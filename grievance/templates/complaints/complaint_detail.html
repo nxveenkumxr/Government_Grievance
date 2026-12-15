@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Complaint Details #{{ complaint.complaint_id }}{% endblock %}
+
+{% block content %}
+<div class="tracking-page-container">
+
+    <!-- Top Navigation -->
+    <div class="mb-3">
+        <a href="{% if back_url %}{% url back_url %}{% else %}{% url 'dashboard' %}{% endif %}" class="back-link">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Back</span>
+        </a>
+    </div>
+
+    <!-- Header Section per Section 20 -->
+    <div class="complaint-detail-header">
+        <div class="complaint-id-meta">Complaint #{{ complaint.complaint_id }}</div>
+        <div class="detail-title-row">
+            <h1 class="detail-main-title">{{ complaint.title }}</h1>
+            <span class="status-badge status-{{ complaint.status|lower }}">{{ complaint.get_status_display }}</span>
+        </div>
+
+        <div class="detail-action-buttons mt-3">
+            <a href="{% url 'track_complaint' complaint.complaint_id %}" class="btn btn-primary btn-sm">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                <span>Track Progress</span>
+            </a>
+            <a href="{% url 'complaint_pdf' complaint.complaint_id %}" class="btn btn-outline btn-sm">
+                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                <span>Download PDF</span>
+            </a>
+            {% if request.user.role == "DEPARTMENT_HEAD" or request.user.role == "ADMIN" %}
+                <a href="{% url 'assign_officer' complaint.id %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-person-plus" aria-hidden="true"></i>
+                    <span>Assign Officer</span>
+                </a>
+                <a href="{% url 'update_status' complaint.id %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-check2-square" aria-hidden="true"></i>
+                    <span>Review / Close Case</span>
+                </a>
+            {% endif %}
+            {% if request.user.role == "OFFICER" and complaint.assigned_officer == request.user %}
+                <a href="{% url 'update_status' complaint.id %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                    <span>Update Status</span>
+                </a>
+                <a href="{% url 'resolve_complaint' complaint.id %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                    <span>Resolve Case</span>
+                </a>
+            {% endif %}
+            {% if request.user == complaint.citizen and complaint.status in "RESOLVED,CLOSED" %}
+                <a href="{% url 'submit_feedback' complaint.complaint_id %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-star-fill" aria-hidden="true"></i>
+                    <span>Rate Resolution</span>
+                </a>
+            {% endif %}
+            {% if request.user == complaint.citizen and complaint.status in "RESOLVED,CLOSED,REJECTED" %}
+                <form method="POST" action="{% url 'reopen_complaint' complaint.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                        <span>Reopen Complaint</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-layout-grid">
+
+        <!-- ===== LEFT: Complaint Details ===== -->
+        <div class="detail-main-col">
+            <div class="content-card mb-4">
+                <div class="content-card-header">
+                    <h2 class="card-heading">Complaint Details</h2>
+                    <span class="text-sm text-muted">{{ complaint.created_at|date:"d M Y, h:i A" }}</span>
+                </div>
+                <div class="content-card-body">
+                    <div class="spec-grid">
+                        <div class="spec-item">
+                            <span class="spec-label">Department</span>
+                            <span class="spec-value">{{ complaint.department.department_name }}</span>
+                        </div>
+                        {% if complaint.category %}
+                        <div class="spec-item">
+                            <span class="spec-label">Category</span>
+                            <span class="spec-value">{{ complaint.category.name }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="spec-item">
+                            <span class="spec-label">Location</span>
+                            <span class="spec-value">{{ complaint.location }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Submitted</span>
+                            <span class="spec-value">{{ complaint.created_at|date:"d M Y" }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Priority</span>
+                            <span class="spec-value">
+                                <span class="badge-priority priority-{{ complaint.priority|lower }}">{{ complaint.get_priority_display }}</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="description-section">
+                        <span class="spec-label">Description</span>
+                        <p class="description-text">{{ complaint.description }}</p>
+                    </div>
+
+                    {% if complaint.image %}
+                    <div class="attachment-section">
+                        <span class="spec-label">Complainant Attachment</span>
+                        <div class="attachment-preview mt-2">
+                            {% if complaint.is_image_attachment %}
+                                <a href="{{ complaint.image.url }}" target="_blank" rel="noopener">
+                                    <img src="{{ complaint.image.url }}" alt="Evidence Photo" class="evidence-thumb">
+                                </a>
+                            {% else %}
+                                <a href="{{ complaint.image.url }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>View Attached Document
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Resolution Report if available -->
+            {% if complaint.resolution_remarks or complaint.resolved_image %}
+            <div class="content-card mb-4">
+                <div class="content-card-header">
+                    <h2 class="card-heading text-success">
+                        <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
+                        Resolution Report
+                    </h2>
+                    {% if complaint.resolved_at %}
+                    <span class="text-sm text-muted">Resolved on {{ complaint.resolved_at|date:"d M Y" }}</span>
+                    {% endif %}
+                </div>
+                <div class="content-card-body">
+                    {% if complaint.resolution_remarks %}
+                    <div class="mb-3">
+                        <span class="spec-label">Action Taken &amp; Final Remarks</span>
+                        <p class="resolution-remarks-text mt-1">{{ complaint.resolution_remarks }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if complaint.resolved_image %}
+                    <div>
+                        <span class="spec-label">Completion Proof Attachment</span>
+                        <div class="attachment-preview mt-2">
+                            {% if complaint.is_resolved_image_attachment %}
+                                <a href="{{ complaint.resolved_image.url }}" target="_blank" rel="noopener">
+                                    <img src="{{ complaint.resolved_image.url }}" alt="Proof Photo" class="evidence-thumb">
+                                </a>
+                            {% else %}
+                                <a href="{{ complaint.resolved_image.url }}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>View Resolution Document
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Audit History Trail -->
+            {% if history %}
+            <div class="content-card">
+                <div class="content-card-header">
+                    <h2 class="card-heading">Activity History</h2>
+                    <span class="text-sm text-muted">{{ history|length }} events</span>
+                </div>
+                <div class="content-card-body">
+                    <div class="clean-timeline">
+                        {% for h in history %}
+                        <div class="timeline-step-row completed">
+                            <div class="timeline-step-indicator">
+                                <span class="icon-check">✓</span>
+                            </div>
+                            <div class="timeline-step-content">
+                                <div class="timeline-step-name">
+                                    {{ h.get_status_display }}
+                                    {% if h.changed_by %}
+                                    <span class="text-sm text-muted font-normal">by {{ h.changed_by.get_full_name|default:h.changed_by.username }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="timeline-step-time">{{ h.changed_at|date:"d M Y, h:i A" }}</div>
+                                {% if h.remarks %}
+                                <div class="timeline-step-remarks">{{ h.remarks }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ===== RIGHT: Progress Timeline & Stakeholder Cards ===== -->
+        <div class="detail-side-col">
+            <!-- Progress Timeline per prompt -->
+            <div class="content-card mb-4">
+                <div class="content-card-header">
+                    <h2 class="card-heading">Progress Timeline</h2>
+                </div>
+                <div class="content-card-body">
+                    <div class="clean-timeline">
+                        {% for step in timeline %}
+                        <div class="timeline-step-row {{ step.state }}">
+                            <div class="timeline-step-indicator">
+                                {% if step.state == "completed" %}
+                                    <span class="icon-check">✓</span>
+                                {% elif step.state == "current" %}
+                                    <span class="icon-dot">●</span>
+                                {% else %}
+                                    <span class="icon-empty">○</span>
+                                {% endif %}
+                            </div>
+                            <div class="timeline-step-content">
+                                <div class="timeline-step-name">{{ step.name }}</div>
+                                <div class="timeline-step-time">
+                                    {% if step.date %}
+                                        {{ step.date|date:"d M Y, h:i A" }}
+                                    {% else %}
+                                        Pending
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complainant Card -->
+            <div class="content-card mb-4">
+                <div class="content-card-header">
+                    <h2 class="card-heading">Complainant</h2>
+                </div>
+                <div class="content-card-body">
+                    <div class="table-main-text" style="font-size: 1rem;">
+                        {{ complaint.citizen.get_full_name|default:complaint.citizen.username }}
+                    </div>
+                    <div class="text-muted text-sm mb-3">Username: {{ complaint.citizen.username }}</div>
+
+                    <div class="detail-contact-row">
+                        <i class="bi bi-envelope text-muted me-2" aria-hidden="true"></i>
+                        <span>{{ complaint.citizen.email|default:"N/A" }}</span>
+                    </div>
+                    <div class="detail-contact-row mt-2">
+                        <i class="bi bi-telephone text-muted me-2" aria-hidden="true"></i>
+                        <span>{{ complaint.contact_phone|default:complaint.citizen.phone|default:"N/A" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investigating Officer Card -->
+            <div class="content-card mb-4">
+                <div class="content-card-header">
+                    <h2 class="card-heading">Assigned Officer</h2>
+                </div>
+                <div class="content-card-body">
+                    {% if complaint.assigned_officer %}
+                        <div class="table-main-text" style="font-size: 1rem;">
+                            {{ complaint.assigned_officer.get_full_name|default:complaint.assigned_officer.username }}
+                        </div>
+                        <div class="text-muted text-sm mb-3">Department Field Officer</div>
+
+                        <div class="detail-contact-row">
+                            <i class="bi bi-envelope text-muted me-2" aria-hidden="true"></i>
+                            <span>{{ complaint.assigned_officer.email|default:"N/A" }}</span>
+                        </div>
+                        {% if complaint.assigned_date %}
+                        <div class="detail-contact-row mt-2">
+                            <i class="bi bi-calendar-check text-muted me-2" aria-hidden="true"></i>
+                            <span>Assigned: {{ complaint.assigned_date|date:"d M Y" }}</span>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-2">
+                            <div class="text-warning font-semibold mb-1">Not Yet Assigned</div>
+                            <p class="text-muted text-sm mb-3">No officer has been allocated to this complaint yet.</p>
+                            {% if request.user.role == "DEPARTMENT_HEAD" or request.user.role == "ADMIN" %}
+                                <a href="{% url 'assign_officer' complaint.id %}" class="btn btn-primary btn-sm btn-full">
+                                    <i class="bi bi-person-plus" aria-hidden="true"></i>
+                                    <span>Allocate Officer</span>
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Citizen Satisfaction Rating Card -->
+            {% if complaint.feedback_rating %}
+            <div class="content-card">
+                <div class="content-card-header">
+                    <h2 class="card-heading">Citizen Feedback</h2>
+                </div>
+                <div class="content-card-body text-center">
+                    <div style="font-size: 1.25rem; color: #D97706; margin-bottom: 0.5rem;">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= complaint.feedback_rating %}
+                                ★
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <div class="font-bold text-dark">{{ complaint.feedback_rating }} out of 5 Stars</div>
+                    {% if complaint.feedback_comment %}
+                    <p class="text-muted fst-italic mt-2 mb-0">"{{ complaint.feedback_comment }}"</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

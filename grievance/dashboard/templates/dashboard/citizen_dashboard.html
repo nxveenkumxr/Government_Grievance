@@ -1,0 +1,373 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Citizen Dashboard
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- ========================= -->
+    <!-- Dashboard Header -->
+    <!-- ========================= -->
+
+    <div class="mb-4">
+
+        <h2 class="dashboard-title">
+            Citizen Dashboard
+        </h2>
+
+        <p class="text-muted">
+            Welcome, {{ request.user.first_name }}
+        </p>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- Complaint Summary -->
+    <!-- ========================= -->
+
+    <h4 class="section-title">
+        Complaint Summary
+    </h4>
+
+
+    <div class="row g-3 mb-4">
+
+
+        <!-- Total -->
+
+        <div class="col-md-3">
+
+            <div class="dashboard-card">
+
+                <h5>
+                    Total Complaints
+                </h5>
+
+                <h2>
+                    {{ total }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- Pending -->
+
+        <div class="col-md-3">
+
+            <div class="dashboard-card">
+
+                <h5>
+                    Pending
+                </h5>
+
+                <h2>
+                    {{ pending }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- Assigned -->
+
+        <div class="col-md-3">
+
+            <div class="dashboard-card">
+
+                <h5>
+                    Assigned
+                </h5>
+
+                <h2>
+                    {{ assigned }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- In Progress -->
+
+        <div class="col-md-3">
+
+            <div class="dashboard-card">
+
+                <h5>
+                    In Progress
+                </h5>
+
+                <h2>
+                    {{ progress }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- Resolved -->
+
+        <div class="col-md-3">
+
+            <div class="dashboard-card">
+
+                <h5>
+                    Resolved
+                </h5>
+
+                <h2>
+                    {{ resolved }}
+                </h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- Recent Complaints -->
+    <!-- ========================= -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <h4 class="section-title">
+                Recent Complaints
+            </h4>
+
+
+            {% for complaint in recent_complaints %}
+
+            <div class="complaint-card">
+
+                <div class="card-body">
+
+
+                    <!-- Complaint ID -->
+
+                    <h5>
+
+                        <strong>
+                            {{ complaint.complaint_id }}
+                        </strong>
+
+                    </h5>
+
+
+                    <!-- Title -->
+
+                    <p>
+                        <strong>
+                            Title:
+                        </strong>
+
+                        {{ complaint.title }}
+                    </p>
+
+
+                    <!-- Department -->
+
+                    <p>
+                        <strong>
+                            Department:
+                        </strong>
+
+                        {{ complaint.department.department_name }}
+                    </p>
+
+
+                    <!-- Status -->
+
+                    <p>
+
+                        <strong>
+                            Status:
+                        </strong>
+
+
+                        {% if complaint.status == "PENDING" %}
+
+                            <span class="badge bg-warning text-dark">
+                                Pending
+                            </span>
+
+                        {% elif complaint.status == "ASSIGNED" %}
+
+                            <span class="badge bg-primary">
+                                Assigned
+                            </span>
+
+                        {% elif complaint.status == "IN_PROGRESS" %}
+
+                            <span class="badge bg-info text-dark">
+                                In Progress
+                            </span>
+
+                        {% elif complaint.status == "RESOLVED" %}
+
+                            <span class="badge bg-success">
+                                Resolved
+                            </span>
+
+                        {% elif complaint.status == "REJECTED" %}
+
+                            <span class="badge bg-danger">
+                                Rejected
+                            </span>
+
+                        {% elif complaint.status == "CLOSED" %}
+
+                            <span class="badge bg-secondary">
+                                Closed
+                            </span>
+
+                        {% endif %}
+
+                    </p>
+
+
+                    <!-- Priority -->
+
+                    <p>
+
+                        <strong>
+                            Priority:
+                        </strong>
+
+
+                        {% if complaint.priority == "HIGH" %}
+
+                            <span class="badge bg-danger">
+                                High
+                            </span>
+
+                        {% elif complaint.priority == "MEDIUM" %}
+
+                            <span class="badge bg-warning text-dark">
+                                Medium
+                            </span>
+
+                        {% elif complaint.priority == "LOW" %}
+
+                            <span class="badge bg-success">
+                                Low
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+                                {{ complaint.get_priority_display }}
+                            </span>
+
+                        {% endif %}
+
+                    </p>
+
+
+                    <!-- Actions -->
+
+                    <div class="d-flex gap-2 flex-wrap">
+
+                        <a
+                            href="{% url 'complaint_detail' complaint_id=complaint.complaint_id %}"
+                            class="btn btn-sm btn-primary"
+                        >
+                            View
+                        </a>
+
+
+                        <a
+                            href="{% url 'track_complaint' complaint_id=complaint.complaint_id %}"
+                            class="btn btn-sm btn-info"
+                        >
+                            Track
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% empty %}
+
+            <p class="text-muted">
+                No complaints submitted yet.
+            </p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- Quick Actions -->
+    <!-- ========================= -->
+
+    <div class="card border-0 shadow-sm mt-4 mb-4">
+
+        <div class="card-body">
+
+            <h4 class="section-title">
+                Quick Actions
+            </h4>
+
+
+            <div class="d-flex gap-2 flex-wrap">
+
+
+                <a
+                    href="{% url 'complaint_create' %}"
+                    class="btn btn-primary dashboard-btn"
+                >
+                    Submit Complaint
+                </a>
+
+
+                <a
+                    href="{% url 'my_complaints' %}"
+                    class="btn btn-info dashboard-btn"
+                >
+                    My Complaints
+                </a>
+
+
+                <a
+                    href="{% url 'notifications' %}"
+                    class="btn btn-warning dashboard-btn"
+                >
+                    Notifications
+                </a>
+
+
+                <a
+                    href="{% url 'logout' %}"
+                    class="btn btn-danger dashboard-btn"
+                >
+                    Logout
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

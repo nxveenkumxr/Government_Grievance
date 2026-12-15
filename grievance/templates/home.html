@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}CivicResolve | Public Grievance &amp; Resolution Portal{% endblock %}
+
+{% block content %}
+<div class="home-wrapper">
+
+    <!-- ===== 1. HERO SECTION ===== -->
+    <section class="home-hero" id="home">
+        <div class="container hero-container">
+            <!-- Left Hero Content -->
+            <div class="hero-left">
+                <span class="hero-badge">Public Grievance Platform</span>
+                <h1 class="hero-title">
+                    Make your voice heard.<br>
+                    Get civic issues resolved.
+                </h1>
+                <p class="hero-desc">
+                    Report local issues, follow their progress and stay informed from submission to resolution.
+                </p>
+
+                <div class="hero-actions">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'complaint_create' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                            <span>Report an Issue</span>
+                        </a>
+                        <a href="{% url 'my_complaints' %}" class="btn btn-outline btn-lg">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <span>Track a Complaint</span>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}?next={% url 'complaint_create' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                            <span>Report an Issue</span>
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline btn-lg">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <span>Track a Complaint</span>
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="hero-supporting-text">
+                    Simple. Transparent. Citizen-focused.
+                </div>
+            </div>
+
+            <!-- Right Hero Visual UI Card Mock-up -->
+            <div class="hero-right">
+                <div class="hero-mockup-card">
+                    <div class="mockup-header-row">
+                        <span class="mockup-ref-badge">Complaint #CR-2026-00124</span>
+                        <span class="status-badge status-in_progress">In Progress</span>
+                    </div>
+
+                    <h3 class="mockup-title">Street lighting issue</h3>
+                    <p class="mockup-location">
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                        Main Road
+                    </p>
+
+                    <div class="mockup-divider"></div>
+
+                    <div class="mockup-timeline">
+                        <div class="mockup-step completed">
+                            <div class="step-icon-wrap"><span class="step-check">✓</span></div>
+                            <div class="step-info">
+                                <span class="step-name">Submitted</span>
+                                <span class="step-date">04 Oct</span>
+                            </div>
+                        </div>
+
+                        <div class="mockup-step completed">
+                            <div class="step-icon-wrap"><span class="step-check">✓</span></div>
+                            <div class="step-info">
+                                <span class="step-name">Under Review</span>
+                                <span class="step-date">04 Oct</span>
+                            </div>
+                        </div>
+
+                        <div class="mockup-step active">
+                            <div class="step-icon-wrap"><span class="step-dot">●</span></div>
+                            <div class="step-info">
+                                <span class="step-name">In Progress</span>
+                                <span class="step-date">05 Oct</span>
+                            </div>
+                        </div>
+
+                        <div class="mockup-step pending">
+                            <div class="step-icon-wrap"><span class="step-empty">○</span></div>
+                            <div class="step-info">
+                                <span class="step-name">Resolved</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mockup-footer">
+                        <span class="footer-label">Status:</span>
+                        <span class="status-badge status-in_progress">In Progress</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 2. TRUST / BENEFITS SECTION ===== -->
+    <section class="trust-section">
+        <div class="container">
+            <div class="trust-grid">
+                <div class="trust-card">
+                    <div class="trust-icon-box">
+                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    </div>
+                    <div class="trust-content">
+                        <h3>Report Easily</h3>
+                        <p>Submit a civic complaint in a few simple steps.</p>
+                    </div>
+                </div>
+
+                <div class="trust-card">
+                    <div class="trust-icon-box">
+                        <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                    </div>
+                    <div class="trust-content">
+                        <h3>Track Progress</h3>
+                        <p>Follow the status of your complaint from your dashboard.</p>
+                    </div>
+                </div>
+
+                <div class="trust-card">
+                    <div class="trust-icon-box">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                    </div>
+                    <div class="trust-content">
+                        <h3>Stay Informed</h3>
+                        <p>See updates as your complaint moves towards resolution.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 3. HOW CIVICRESOLVE WORKS ===== -->
+    <section class="home-section" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <h2>How CivicResolve works</h2>
+                <p>From reporting an issue to seeing it resolved, everything stays in one place.</p>
+            </div>
+
+            <div class="how-timeline-container">
+                <div class="how-timeline-track">
+                    <!-- Step 01 -->
+                    <div class="how-step-card">
+                        <div class="how-step-badge">01</div>
+                        <h3 class="how-step-title">Report</h3>
+                        <p class="how-step-desc">Tell us about the civic issue and provide the necessary details.</p>
+                    </div>
+
+                    <!-- Step 02 -->
+                    <div class="how-step-card">
+                        <div class="how-step-badge">02</div>
+                        <h3 class="how-step-title">Review</h3>
+                        <p class="how-step-desc">Your complaint is reviewed and directed to the appropriate department.</p>
+                    </div>
+
+                    <!-- Step 03 -->
+                    <div class="how-step-card">
+                        <div class="how-step-badge">03</div>
+                        <h3 class="how-step-title">Track</h3>
+                        <p class="how-step-desc">Follow the progress of your complaint from your dashboard.</p>
+                    </div>
+
+                    <!-- Step 04 -->
+                    <div class="how-step-card">
+                        <div class="how-step-badge">04</div>
+                        <h3 class="how-step-title">Resolve</h3>
+                        <p class="how-step-desc">The responsible officer updates the complaint once action has been completed.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 4. WHAT CAN YOU REPORT? ===== -->
+    <section class="home-section home-section-alt" id="categories">
+        <div class="container">
+            <div class="section-header">
+                <h2>What can you report?</h2>
+                <p>Select from common civic amenity and community categories.</p>
+            </div>
+
+            <div class="categories-grid">
+                <div class="category-compact-card">
+                    <div class="cat-icon"><i class="bi bi-truck" aria-hidden="true"></i></div>
+                    <h3>Roads &amp; Transport</h3>
+                    <p>Road damage, traffic-related civic issues and public transport concerns.</p>
+                </div>
+
+                <div class="category-compact-card">
+                    <div class="cat-icon"><i class="bi bi-droplet" aria-hidden="true"></i></div>
+                    <h3>Water Supply</h3>
+                    <p>Water supply interruptions, pipeline leaks and quality concerns.</p>
+                </div>
+
+                <div class="category-compact-card">
+                    <div class="cat-icon"><i class="bi bi-lightbulb" aria-hidden="true"></i></div>
+                    <h3>Street Lighting</h3>
+                    <p>Damaged, non-functional, or missing street lights.</p>
+                </div>
+
+                <div class="category-compact-card">
+                    <div class="cat-icon"><i class="bi bi-trash3" aria-hidden="true"></i></div>
+                    <h3>Waste Management</h3>
+                    <p>Waste collection delays, overflowing bins and sanitation issues.</p>
+                </div>
+
+                <div class="category-compact-card">
+                    <div class="cat-icon"><i class="bi bi-water" aria-hidden="true"></i></div>
+                    <h3>Drainage</h3>
+                    <p>Blocked drains, waterlogging and sewer overflows.</p>
+                </div>
+
+                <div class="category-compact-card">
+                    <div class="cat-icon"><i class="bi bi-grid" aria-hidden="true"></i></div>
+                    <h3>Other Civic Issues</h3>
+                    <p>Parks, public spaces, and other local community issues.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 5. PRODUCT PREVIEW SECTION ===== -->
+    <section class="home-section">
+        <div class="container">
+            <div class="product-preview-grid">
+                <!-- Left Narrative -->
+                <div class="product-preview-left">
+                    <span class="hero-badge">Citizen Dashboard</span>
+                    <h2>Everything you need, in one place.</h2>
+                    <p>
+                        Keep track of your complaints, check recent updates and see what needs your attention.
+                    </p>
+                    <div>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                                <span>Go to Dashboard</span>
+                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'register' %}" class="btn btn-primary">
+                                <span>Create Free Account</span>
+                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Right Dashboard Preview Card -->
+                <div class="product-preview-right">
+                    <div class="preview-dashboard-card">
+                        <div class="preview-card-top">
+                            <h3 class="preview-board-title">My Complaints</h3>
+                            <span class="badge badge-neutral" style="font-size:0.75rem;">Citizen Overview</span>
+                        </div>
+
+                        <div class="preview-stats-grid">
+                            <div class="preview-stat-cell">
+                                <span class="preview-stat-label">Total</span>
+                                <span class="preview-stat-val">06</span>
+                            </div>
+                            <div class="preview-stat-cell">
+                                <span class="preview-stat-label">In Progress</span>
+                                <span class="preview-stat-val text-primary">02</span>
+                            </div>
+                            <div class="preview-stat-cell">
+                                <span class="preview-stat-label">Resolved</span>
+                                <span class="preview-stat-val text-success">03</span>
+                            </div>
+                            <div class="preview-stat-cell">
+                                <span class="preview-stat-label">Pending</span>
+                                <span class="preview-stat-val text-warning">01</span>
+                            </div>
+                        </div>
+
+                        <div class="preview-recent-section">
+                            <h4 class="preview-sub-title">Recent Complaints</h4>
+                            <div class="preview-complaint-list">
+                                <div class="preview-list-row">
+                                    <div class="preview-item-info">
+                                        <span class="preview-item-title">Road damage</span>
+                                        <span class="preview-item-meta">Main Sector Road</span>
+                                    </div>
+                                    <span class="status-badge status-in_progress">In Progress</span>
+                                </div>
+                                <div class="preview-list-row">
+                                    <div class="preview-item-info">
+                                        <span class="preview-item-title">Street lighting</span>
+                                        <span class="preview-item-meta">East Cross Street</span>
+                                    </div>
+                                    <span class="status-badge status-resolved">Resolved</span>
+                                </div>
+                                <div class="preview-list-row">
+                                    <div class="preview-item-info">
+                                        <span class="preview-item-title">Water supply</span>
+                                        <span class="preview-item-meta">North Avenue Block B</span>
+                                    </div>
+                                    <span class="status-badge status-pending">Pending</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 6. SIMPLE REAL DATABASE STATISTICS (DYNAMIC ONLY) ===== -->
+    {% if total_complaints and total_complaints > 0 %}
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-val">{{ total_complaints }}</div>
+                    <div class="stat-lbl">Complaints Submitted</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val">{{ resolved_complaints|default:0 }}</div>
+                    <div class="stat-lbl">Issues Resolved</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val">{{ in_progress_complaints|default:0 }}</div>
+                    <div class="stat-lbl">In Progress</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ===== 7. ABOUT SECTION ===== -->
+    <section class="home-section home-section-alt" id="about">
+        <div class="container" style="max-width:840px;text-align:center;">
+            <div class="section-header" style="margin-bottom:1.5rem;">
+                <h2>About CivicResolve</h2>
+            </div>
+            <p style="font-size:1.125rem;line-height:1.75;color:var(--text-secondary);margin:0 auto 1.5rem;">
+                CivicResolve is a civic technology platform that helps citizens report local public issues, follow progress transparently, and stay informed throughout the resolution process.
+            </p>
+        </div>
+    </section>
+
+    <!-- ===== 8. FINAL CALL TO ACTION ===== -->
+    <section class="final-cta-section">
+        <div class="container">
+            <div class="cta-box">
+                <h2>Have an issue that needs attention?</h2>
+                <p>Report it through CivicResolve and keep track of what happens next.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'complaint_create' %}" class="btn btn-primary btn-lg">
+                        <span>Report an Issue</span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}?next={% url 'complaint_create' %}" class="btn btn-primary btn-lg">
+                        <span>Report an Issue</span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 9. CONTACT SUPPORT ===== -->
+    <section class="home-section" id="contact" style="padding:3.5rem 1.5rem;background:var(--background);">
+        <div class="container" style="text-align:center;">
+            <div style="font-size:0.8125rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem;">Contact Support</div>
+            <h3 style="font-size:1.5rem;color:var(--text);margin-bottom:0.5rem;font-weight:700;">CivicResolve Support Desk</h3>
+            <p style="color:var(--text-secondary);max-width:550px;margin:0 auto;font-size:0.9375rem;">
+                Helpdesk Email: <strong>support@civicresolve.local</strong><br>
+                Operating Hours: Monday to Friday, 9:00 AM – 6:00 PM
+            </p>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

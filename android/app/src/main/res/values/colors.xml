@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="civic_brand_bg">#12355B</color>
+    <color name="civic_primary">#12355B</color>
+    <color name="civic_primary_soft">#E8F0F8</color>
+    <color name="civic_secondary">#1D70A2</color>
+    <color name="civic_accent">#168AAD</color>
+    <color name="civic_background">#F5F7FA</color>
+    <color name="civic_surface">#FFFFFF</color>
+    <color name="civic_border">#CBD5E1</color>
+    <color name="civic_text_primary">#111827</color>
+    <color name="civic_text_muted">#4B5563</color>
+    <color name="civic_success">#059669</color>
+    <color name="civic_warning">#D97706</color>
+    <color name="civic_danger">#DC2626</color>
+    <color name="civic_info">#0284C7</color>
+    <color name="white">#FFFFFF</color>
+</resources>

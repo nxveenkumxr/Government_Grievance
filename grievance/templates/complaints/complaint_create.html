@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Report a Civic Issue{% endblock %}
+
+{% block content %}
+<div class="form-page-container">
+
+    <!-- Page Header -->
+    <div class="form-page-header">
+        <a href="{% url 'dashboard' %}" class="back-link">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Back to Dashboard</span>
+        </a>
+        <h1 class="form-page-title">Report a civic issue</h1>
+        <p class="form-page-subtitle">Tell us what happened and where it happened.</p>
+    </div>
+
+    <div class="form-card-wrapper">
+        <div class="content-card form-content-card">
+
+            {% if form.errors %}
+            <div class="alert alert-danger mb-4" role="alert">
+                <span class="alert-icon">⚠</span>
+                <div class="alert-body">
+                    <strong>Please correct the following:</strong>
+                    <ul style="margin:0.25rem 0 0;padding-left:1.15rem;font-size:0.875rem;">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>{{ field.label }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" id="complaintForm" novalidate>
+                {% csrf_token %}
+
+                <!-- ===== SECTION 1: Complaint Details ===== -->
+                <div class="form-section-block">
+                    <h2 class="form-section-heading">Complaint Details</h2>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="id_department">
+                            Department <span class="required">*</span>
+                        </label>
+                        <select name="department" id="id_department" class="form-select" required>
+                            <option value="" disabled {% if not form.department.value %}selected{% endif %}>Select Department</option>
+                            {% for dept in form.fields.department.queryset %}
+                                <option value="{{ dept.id }}" {% if form.department.value|stringformat:"s" == dept.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ dept.department_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="id_category">
+                            Issue Category <span class="text-muted font-normal">(Optional)</span>
+                        </label>
+                        <select name="category" id="id_category" class="form-select">
+                            <option value="">Select Specific Category</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" data-dept="{{ cat.department_id }}" {% if form.category.value|stringformat:"s" == cat.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ cat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="id_title">
+                            Title <span class="required">*</span>
+                        </label>
+                        <input type="text" name="title" id="id_title" class="form-control" placeholder="Short description of the issue" value="{{ form.title.value|default:'' }}" required maxlength="200">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="id_description">
+                            Description <span class="required">*</span>
+                        </label>
+                        <textarea name="description" id="id_description" class="form-control" rows="5" placeholder="Provide any details that will help identify or resolve the issue" required>{{ form.description.value|default:'' }}</textarea>
+                    </div>
+                </div>
+
+                <!-- ===== SECTION 2: Location & Contact ===== -->
+                <div class="form-section-block">
+                    <h2 class="form-section-heading">Location &amp; Contact</h2>
+
+                    <div class="form-row-2">
+                        <div class="form-group mb-3">
+                            <label class="form-label" for="id_location">
+                                Location <span class="required">*</span>
+                            </label>
+                            <input type="text" name="location" id="id_location" class="form-control" placeholder="Street address, landmark, or area name" value="{{ form.location.value|default:'' }}" required maxlength="255">
+                            <span class="form-hint">Accurate location helps officers verify and inspect the site promptly.</span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label" for="id_contact_phone">
+                                Contact Phone Number <span class="required">*</span>
+                            </label>
+                            <input type="tel" name="contact_phone" id="id_contact_phone" class="form-control" placeholder="10-digit mobile number" value="{{ form.contact_phone.value|default:request.user.phone }}" required maxlength="15">
+                            <span class="form-hint">Used by the assigned officer if site clarification is needed.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== SECTION 3: Additional Information ===== -->
+                <div class="form-section-block">
+                    <h2 class="form-section-heading">Additional Information</h2>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="id_priority">
+                            Priority <span class="required">*</span>
+                        </label>
+                        <select name="priority" id="id_priority" class="form-select" required>
+                            <option value="LOW" {% if form.priority.value == 'LOW' %}selected{% endif %}>Low — Non-critical inquiry</option>
+                            <option value="MEDIUM" {% if not form.priority.value or form.priority.value == 'MEDIUM' %}selected{% endif %}>Medium — Standard civic issue</option>
+                            <option value="HIGH" {% if form.priority.value == 'HIGH' %}selected{% endif %}>High — Severe disruption / hazard</option>
+                            <option value="EMERGENCY" {% if form.priority.value == 'EMERGENCY' %}selected{% endif %}>Emergency — Immediate public safety hazard</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="id_image">
+                            Attachment <span class="text-muted font-normal">(Optional)</span>
+                        </label>
+                        <div class="file-drop-card" onclick="document.getElementById('id_image').click()">
+                            <i class="bi bi-cloud-arrow-up file-drop-icon" aria-hidden="true"></i>
+                            <div class="file-drop-text">Click to upload photo or evidence document</div>
+                            <div class="file-drop-hint">PNG, JPG, or PDF (up to 5MB)</div>
+                            <input type="file" name="image" id="id_image" accept=".png,.jpg,.jpeg,.webp,.pdf" class="d-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Action -->
+                <div class="form-actions-bar">
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        Submit Complaint
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+(function(){
+    var deptSelect = document.getElementById('id_department');
+    var catSelect = document.getElementById('id_category');
+    if(deptSelect && catSelect){
+        var allOptions = Array.from(catSelect.querySelectorAll('option[data-dept]'));
+        function filterCategories(){
+            var selectedDept = deptSelect.value;
+            var currentVal = catSelect.value;
+            allOptions.forEach(function(opt){
+                var show = !selectedDept || opt.getAttribute('data-dept') === selectedDept;
+                opt.hidden = !show;
+                opt.disabled = !show;
+                if(!show && opt.value === currentVal){
+                    catSelect.value = '';
+                }
+            });
+        }
+        deptSelect.addEventListener('change', filterCategories);
+        filterCategories();
+    }
+
+    var fileInput = document.getElementById('id_image');
+    if(fileInput){
+        fileInput.addEventListener('change', function(){
+            var hint = document.querySelector('.file-drop-text');
+            if(hint && fileInput.files.length > 0){
+                hint.textContent = 'Selected: ' + fileInput.files[0].name;
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | My Complaints{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+    <!-- Page Header -->
+    <div class="dashboard-header">
+        <div class="dashboard-header-text">
+            <h1 class="dashboard-title">My Complaints</h1>
+            <p class="dashboard-subtitle">View and track all civic complaints submitted by you.</p>
+        </div>
+        <div class="dashboard-header-actions">
+            <a href="{% url 'complaint_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                <span>Submit Complaint</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="content-card mb-4" style="padding: 1.25rem 1.5rem;">
+        <form method="GET" class="filter-form">
+            <div class="filter-group-main">
+                <label for="searchInput" class="filter-label">Search complaints</label>
+                <div class="input-with-icon">
+                    <i class="bi bi-search input-prefix-icon" aria-hidden="true"></i>
+                    <input type="text" name="search" id="searchInput" class="form-input" placeholder="Search by reference or title..." value="{{ search|default:'' }}">
+                </div>
+            </div>
+
+            <div class="filter-group-select">
+                <label for="statusFilter" class="filter-label">Status</label>
+                <select name="status" id="statusFilter" class="form-select">
+                    <option value="">All</option>
+                    <option value="PENDING" {% if selected_status == 'PENDING' %}selected{% endif %}>Pending</option>
+                    <option value="UNDER_REVIEW" {% if selected_status == 'UNDER_REVIEW' %}selected{% endif %}>Under Review</option>
+                    <option value="IN_PROGRESS" {% if selected_status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                    <option value="RESOLVED" {% if selected_status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                </select>
+            </div>
+
+            <div class="filter-group-select">
+                <label for="categoryFilter" class="filter-label">Category</label>
+                <select name="category" id="categoryFilter" class="form-select">
+                    <option value="">All</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if selected_category|stringformat:"s" == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.department_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group-select">
+                <label for="priorityFilter" class="filter-label">Priority</label>
+                <select name="priority" id="priorityFilter" class="form-select">
+                    <option value="">All</option>
+                    <option value="LOW" {% if selected_priority == 'LOW' %}selected{% endif %}>Low</option>
+                    <option value="MEDIUM" {% if selected_priority == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                    <option value="HIGH" {% if selected_priority == 'HIGH' %}selected{% endif %}>High</option>
+                    <option value="EMERGENCY" {% if selected_priority == 'EMERGENCY' %}selected{% endif %}>Emergency</option>
+                </select>
+            </div>
+
+            <div class="filter-buttons">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <span>Apply Filters</span>
+                </button>
+                {% if search or selected_status or selected_category or selected_priority %}
+                <a href="{% url 'my_complaints' %}" class="btn btn-outline btn-sm">
+                    <span>Reset</span>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Complaints Table Card -->
+    <div class="content-card">
+        <div class="content-card-header">
+            <div>
+                <h2 class="card-heading">Submitted Complaints</h2>
+                <p class="card-subheading">Track status changes, officer assignments, and resolution notes.</p>
+            </div>
+            {% if complaints %}
+            <span class="badge badge-neutral">Total: {{ complaints.paginator.count|default:complaints|length }}</span>
+            {% endif %}
+        </div>
+
+        {% if complaints %}
+        <div class="table-responsive">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Complaint</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Updated</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in complaints %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'track_complaint' c.complaint_id %}" class="complaint-ref-link">
+                                {{ c.complaint_id }}
+                            </a>
+                        </td>
+                        <td>
+                            <div class="table-main-text">{{ c.title }}</div>
+                            <div class="table-sub-text">{{ c.location }}</div>
+                        </td>
+                        <td>
+                            <span class="category-pill">{{ c.department.department_name }}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ c.status|lower }}">{{ c.get_status_display }}</span>
+                        </td>
+                        <td class="text-muted text-sm" style="white-space: nowrap;">
+                            {{ c.updated_at|default:c.created_at|date:"d M Y" }}
+                        </td>
+                        <td class="text-right">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <a href="{% url 'track_complaint' c.complaint_id %}" class="btn btn-primary btn-sm">
+                                    Track
+                                </a>
+                                <a href="{% url 'complaint_detail' c.complaint_id %}" class="btn btn-outline btn-sm">
+                                    Details
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if complaints.has_other_pages %}
+        <div class="pagination-footer">
+            <span class="pagination-counter">Page {{ complaints.number }} of {{ complaints.paginator.num_pages }}</span>
+            <div class="pagination-buttons">
+                {% if complaints.has_previous %}
+                <a class="btn btn-outline btn-sm" href="?page={{ complaints.previous_page_number }}{% if search %}&amp;search={{ search }}{% endif %}{% if selected_status %}&amp;status={{ selected_status }}{% endif %}{% if selected_category %}&amp;category={{ selected_category }}{% endif %}{% if selected_priority %}&amp;priority={{ selected_priority }}{% endif %}">&larr; Previous</a>
+                {% endif %}
+                <span class="page-current">{{ complaints.number }}</span>
+                {% if complaints.has_next %}
+                <a class="btn btn-outline btn-sm" href="?page={{ complaints.next_page_number }}{% if search %}&amp;search={{ search }}{% endif %}{% if selected_status %}&amp;status={{ selected_status }}{% endif %}{% if selected_category %}&amp;category={{ selected_category }}{% endif %}{% if selected_priority %}&amp;priority={{ selected_priority }}{% endif %}">Next &rarr;</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state-card">
+            <div class="empty-icon-circle">
+                <i class="bi bi-inbox" aria-hidden="true"></i>
+            </div>
+            <h3 class="empty-title">No complaints found</h3>
+            <p class="empty-desc">No complaints match your search criteria. Submit a new complaint if you are facing a civic problem.</p>
+            <a href="{% url 'complaint_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                <span>Submit Complaint</span>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

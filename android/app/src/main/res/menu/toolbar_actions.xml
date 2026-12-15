@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_toggle_theme"
+        android:icon="@drawable/ic_theme_toggle"
+        android:title="Toggle Dark/Light Theme"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/action_public_help"
+        android:icon="@drawable/ic_help_outline"
+        android:title="Help, FAQs &amp; Public Track"
+        app:showAsAction="always" />
+</menu>

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Resolve Complaint #{{ complaint.complaint_id }}{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:1.5rem;">
+    <a href="{% url 'officer_complaints' %}" class="back-btn">← Back to Assigned Complaints</a>
+    <h2>Officer Resolution Submission</h2>
+    <div class="page-header-subtitle">Record formal investigation findings and upload evidence photography</div>
+</div>
+
+<div class="grid-2" style="grid-template-columns:1fr 380px;align-items:start;gap:1.5rem;">
+
+    <!-- ===== RESOLUTION FORM ===== -->
+    <div class="card">
+        <div class="card-header" style="background:var(--success-light);border-bottom-color:rgba(42,157,143,.25);">
+            <h5 style="color:var(--success-dark);">Resolution Report</h5>
+            <span class="badge badge-success">Officer Action</span>
+        </div>
+        <div class="card-body">
+
+            {% if form.errors %}
+            <div class="alert alert-danger mb-4">
+                <span class="alert-icon">⚠</span>
+                <div class="alert-body">{{ form.errors }}</div>
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" data-loading>
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label" for="id_status">
+                        Complaint Status Outcome <span class="required">*</span>
+                    </label>
+                    <select name="status" id="id_status" class="form-select" required>
+                        <option value="RESOLVED" {% if complaint.status == 'RESOLVED' or not complaint.status or complaint.status == 'IN_PROGRESS' %}selected{% endif %}>Resolved — Issue rectified successfully</option>
+                        <option value="IN_PROGRESS" {% if complaint.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress — Work currently underway</option>
+                        <option value="REJECTED" {% if complaint.status == 'REJECTED' %}selected{% endif %}>Rejected — Invalid / Out of departmental jurisdiction</option>
+                        <option value="CLOSED" {% if complaint.status == 'CLOSED' %}selected{% endif %}>Closed — Administrative closure</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_resolution_remarks">
+                        Official Resolution Remarks <span class="required">*</span>
+                    </label>
+                    <textarea name="resolution_remarks" id="id_resolution_remarks" class="form-control" rows="6" placeholder="Detail the physical inspection and corrective actions performed (e.g., Road resurfaced, water pipe joint repaired, meter replaced)..." required>{{ complaint.resolution_remarks|default:'' }}</textarea>
+                    <div class="form-hint">This will be permanently recorded in the resolution dossier and sent to the citizen.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_resolved_image">
+                        Completion Proof Photograph <span class="font-medium text-muted">(Site photo showing rectified problem)</span>
+                    </label>
+                    <div class="file-upload-zone" onclick="document.getElementById('id_resolved_image').click()">
+                        <span class="file-upload-icon">
+                            <i class="bi bi-camera" aria-hidden="true" style="font-size: 2.25rem; color: var(--secondary);"></i>
+                        </span>
+                        <div class="font-semibold text-dark mb-2">Upload Rectification Photo</div>
+                        <p class="text-sm text-muted mb-3">Show the completed repair or resolution on-site</p>
+                        <label class="file-upload-label" for="id_resolved_image">Browse Files</label>
+                        <input type="file" name="resolved_image" id="id_resolved_image" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="d-flex justify-between items-center border-top" style="padding-top:1.25rem;">
+                    <a href="{% url 'officer_complaints' %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                        Certify &amp; Submit Resolution
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== CASE SIDEBAR ===== -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Complaint Information</h5>
+            <span class="badge-priority priority-{{ complaint.priority|lower }}">{{ complaint.get_priority_display }}</span>
+        </div>
+        <div class="card-body">
+            <div class="complaint-code" style="display:inline-block;margin-bottom:.75rem;">{{ complaint.complaint_id }}</div>
+            <h5 style="font-size:1.05rem;margin-bottom:.875rem;">{{ complaint.title }}</h5>
+
+            <div class="description-block" style="max-height:150px;overflow-y:auto;margin-bottom:1.25rem;font-size:.85rem;">{{ complaint.description }}</div>
+
+            <div style="display:flex;flex-direction:column;gap:.75rem;">
+                <div class="info-block" style="padding:.75rem 1rem;">
+                    <span class="detail-label">Location</span>
+                    <span class="detail-value" style="font-size:.9rem;">{{ complaint.location }}</span>
+                </div>
+                <div class="info-block" style="padding:.75rem 1rem;">
+                    <span class="detail-label">Citizen Contact</span>
+                    <span class="detail-value" style="font-size:.9rem;">{{ complaint.citizen.username }}</span>
+                    <span class="text-xs text-muted">{{ complaint.citizen.phone|default:complaint.citizen.email }}</span>
+                </div>
+            </div>
+
+            {% if complaint.image %}
+            <div class="border-top" style="padding-top:1rem;margin-top:1rem;">
+                <span class="detail-label">Original Site Photo</span>
+                <a href="{{ complaint.image.url }}" target="_blank">
+                    <img src="{{ complaint.image.url }}" alt="Evidence" style="width:100%;max-height:160px;object-fit:cover;border-radius:var(--radius-md);margin-top:.5rem;border:1px solid var(--border);">
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

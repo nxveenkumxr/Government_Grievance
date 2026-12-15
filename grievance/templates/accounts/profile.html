@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Profile Settings{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="page-header mb-4">
+        <div>
+            <h2>Profile &amp; Security Settings</h2>
+            <div class="page-header-subtitle">Manage your personal contact information and account password</div>
+        </div>
+        <span class="badge bg-primary-subtle text-primary border px-3 py-2">
+            Role: {{ request.user.get_role_display }}
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Personal Profile Details -->
+        <div class="col-lg-7">
+            <div class="app-card">
+                <div class="app-card-header">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-person-gear text-primary me-2"></i>Account Information</h5>
+                </div>
+                <div class="app-card-body">
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="profile">
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ profile_form.first_name.id_for_label }}">First Name</label>
+                                {{ profile_form.first_name }}
+                                {% for err in profile_form.first_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ profile_form.last_name.id_for_label }}">Last Name</label>
+                                {{ profile_form.last_name }}
+                                {% for err in profile_form.last_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ profile_form.email.id_for_label }}">Email Address</label>
+                                {{ profile_form.email }}
+                                {% for err in profile_form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ profile_form.phone.id_for_label }}">Phone Number</label>
+                                {{ profile_form.phone }}
+                                {% for err in profile_form.phone.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control bg-light" value="{{ request.user.username }}" disabled>
+                            </div>
+                            {% if request.user.department %}
+                            <div class="col-md-6">
+                                <label class="form-label">Assigned Department</label>
+                                <input type="text" class="form-control bg-light" value="{{ request.user.department.department_name }}" disabled>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check2-circle me-1"></i>Save Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Password -->
+        <div class="col-lg-5">
+            <div class="app-card">
+                <div class="app-card-header">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-shield-lock text-primary me-2"></i>Change Password</h5>
+                </div>
+                <div class="app-card-body">
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="password">
+
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ password_form.old_password.id_for_label }}">Current Password</label>
+                            <input type="password" name="old_password" id="{{ password_form.old_password.id_for_label }}" class="form-control" required>
+                            {% for err in password_form.old_password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ password_form.new_password1.id_for_label }}">New Password</label>
+                            <input type="password" name="new_password1" id="{{ password_form.new_password1.id_for_label }}" class="form-control" required>
+                            {% for err in password_form.new_password1.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ password_form.new_password2.id_for_label }}">Confirm New Password</label>
+                            <input type="password" name="new_password2" id="{{ password_form.new_password2.id_for_label }}" class="form-control" required>
+                            {% for err in password_form.new_password2.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <button type="submit" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-key me-1"></i>Update Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

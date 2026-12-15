@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CivicResolve – Public Grievance &amp; Resolution Portal for submitting and tracking civic complaints.">
+    <meta name="theme-color" content="#123B6D">
+
+    <title>{% block title %}CivicResolve – Public Grievance &amp; Resolution Portal{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- CivicResolve Design System -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script>
+        try {
+            if (localStorage.getItem('civic_theme') === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        } catch (e) {}
+    </script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+<div class="app-shell">
+
+    <!-- ===== TOP NAVIGATION ===== -->
+    {% include "includes/navbar.html" %}
+
+    <div class="app-body">
+
+        {% if user.is_authenticated and not is_home_page %}
+            <!-- ===== SIDEBAR ===== -->
+            <aside class="portal-sidebar" id="portal-sidebar" aria-label="Navigation Sidebar">
+                {% include "includes/sidebar.html" %}
+            </aside>
+            <div class="sidebar-overlay" id="sidebar-overlay"></div>
+        {% endif %}
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="app-main" id="main-content" role="main" {% if is_home_page or not user.is_authenticated %}style="padding:0;"{% endif %}>
+
+            {% if messages %}
+            <div class="messages-wrap" {% if is_home_page or not user.is_authenticated %}style="padding:1rem 1.5rem 0;"{% endif %} role="alert" aria-live="polite">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %}" role="alert">
+                    <span class="alert-icon">
+                        {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}✕{% elif message.tags == 'warning' %}⚠{% else %}ℹ{% endif %}
+                    </span>
+                    <div class="alert-body">{{ message }}</div>
+                    <button type="button" class="alert-close" aria-label="Close">✕</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    {% include "includes/footer.html" %}
+
+    <!-- ===== CONFIRM MODAL (Global) ===== -->
+    <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+        <div class="modal-dialog" style="max-width:400px;">
+            <div class="modal-header">
+                <h5 id="confirm-modal-title">Confirm Action</h5>
+                <button class="modal-close" data-modal-close aria-label="Close">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-modal-message" style="color:var(--text-secondary);font-size:.95rem;"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary btn-sm" data-modal-close>Cancel</button>
+                <button class="btn btn-danger btn-sm" id="confirm-modal-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div class="toast-container" aria-live="polite"></div>
+
+</div><!-- end .app-shell -->
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Chart.js (retained for dashboard charts) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<!-- CivicResolve Main JS -->
+<script src="{% static 'js/main.js' %}"></script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

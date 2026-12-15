@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Government Grievance Reports</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            padding: 30px;
+            margin: 0;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+        }
+
+        h3 {
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        /* Report Cards */
+
+        .report-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        /* Department Table */
+
+        .table-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f1f1f1;
+        }
+
+        /* Chart */
+
+        .chart-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+        }
+
+        #departmentReportChart {
+            width: 100%;
+            max-height: 400px;
+        }
+
+        /* Date Filter */
+
+        .filter-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-container label {
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .filter-container input {
+            padding: 8px;
+            margin-right: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .filter-btn {
+            padding: 9px 18px;
+            border: none;
+            background-color: #0d6efd;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover {
+            background-color: #0b5ed7;
+        }
+
+        .clear-btn {
+            display: inline-block;
+            margin-left: 10px;
+            padding: 9px 18px;
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .clear-btn:hover {
+            background-color: #5c636a;
+        }
+
+        /* Back Button */
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 10px 18px;
+            background-color: #0d6efd;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-btn:hover {
+            background-color: #0b5ed7;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 768px) {
+
+            .report-container {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-container input {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Government Grievance Reports</h2>
+
+
+    <!-- Complaint Summary -->
+
+    <h3>Complaint Summary</h3>
+
+    <div class="report-container">
+
+        <div class="card">
+            <h3>Total Complaints</h3>
+            <p>{{ total_complaints }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Pending</h3>
+            <p>{{ pending }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Assigned</h3>
+            <p>{{ assigned }}</p>
+        </div>
+
+        <div class="card">
+            <h3>In Progress</h3>
+            <p>{{ in_progress }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Resolved</h3>
+            <p>{{ resolved }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Rejected</h3>
+            <p>{{ rejected }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Closed</h3>
+            <p>{{ closed }}</p>
+        </div>
+
+    </div>
+
+
+    <hr>
+
+
+    <!-- Department-wise Report -->
+
+    <h3>Department-wise Report</h3>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Department</th>
+                    <th>Total Complaints</th>
+                    <th>Pending</th>
+                    <th>Resolved</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for department in department_summary %}
+
+                <tr>
+
+                    <td>
+                        {{ department.name }}
+                    </td>
+
+                    <td>
+                        {{ department.total }}
+                    </td>
+
+                    <td>
+                        {{ department.pending }}
+                    </td>
+
+                    <td>
+                        {{ department.resolved }}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="4">
+                        No department data available
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <hr>
+
+
+    <!-- Department Chart -->
+
+    <h3>Department-wise Complaint Chart</h3>
+
+    <div class="chart-container">
+
+        <canvas id="departmentReportChart"></canvas>
+
+    </div>
+
+
+    <hr>
+
+
+    <!-- Date Filter -->
+
+    <h3>Date-wise Complaint Report</h3>
+
+    <div class="filter-container">
+
+        <form method="GET">
+
+            <label for="from_date">
+                From Date:
+            </label>
+
+            <input
+                type="date"
+                id="from_date"
+                name="from_date"
+                value="{{ request.GET.from_date }}"
+            >
+
+
+            <label for="to_date">
+                To Date:
+            </label>
+
+            <input
+                type="date"
+                id="to_date"
+                name="to_date"
+                value="{{ request.GET.to_date }}"
+            >
+
+
+            <button
+                type="submit"
+                class="filter-btn"
+            >
+                Filter
+            </button>
+
+
+            <a
+                href="{% url 'reports' %}"
+                class="clear-btn"
+            >
+                Clear
+            </a>
+
+        </form>
+
+        <a
+    href="{% url 'export_excel' %}"
+    class="back-btn"
+>
+    Export Report
+</a>
+
+    </div>
+
+
+    <!-- Back Button -->
+
+    <a
+        href="{% url 'admin_dashboard' %}"
+        class="back-btn"
+    >
+        Back to Dashboard
+    </a>
+
+
+    <!-- Chart.js -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    <script>
+
+        const departmentNames = [
+
+            {% for department in department_summary %}
+
+                "{{ department.name|escapejs }}",
+
+            {% endfor %}
+
+        ];
+
+
+        const departmentTotals = [
+
+            {% for department in department_summary %}
+
+                {{ department.total }},
+
+            {% endfor %}
+
+        ];
+
+
+        const ctx = document.getElementById(
+            "departmentReportChart"
+        );
+
+
+        new Chart(ctx, {
+
+            type: "bar",
+
+            data: {
+
+                labels: departmentNames,
+
+                datasets: [
+
+                    {
+
+                        label: "Total Complaints",
+
+                        data: departmentTotals
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: true,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            precision: 0
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

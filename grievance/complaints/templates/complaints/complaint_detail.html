@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Complaint Details</title>
+</head>
+
+<body>
+
+<h2>Complaint Details</h2>
+
+<p>
+    <b>Complaint ID:</b>
+    {{ complaint.complaint_id }}
+</p>
+
+<p>
+    <b>Department:</b>
+    {{ complaint.department }}
+</p>
+
+<p>
+    <b>Title:</b>
+    {{ complaint.title }}
+</p>
+
+<p>
+    <b>Description:</b>
+    {{ complaint.description }}
+</p>
+
+<p>
+    <b>Location:</b>
+    {{ complaint.location }}
+</p>
+
+<p>
+    <b>Status:</b>
+    {{ complaint.status }}
+</p>
+
+<p>
+    <b>Priority:</b>
+    {{ complaint.priority }}
+</p>
+
+<p>
+    <b>Created:</b>
+    {{ complaint.created_at }}
+</p>
+
+
+{% if complaint.image %}
+
+    <p>
+        <b>Attached Image:</b>
+    </p>
+
+    <img
+        src="{{ complaint.image.url }}"
+        width="350"
+    >
+
+{% endif %}
+
+
+<br><br>
+
+
+{% if request.user.role == "ADMIN" %}
+
+    <a href="{% url 'admin_dashboard' %}">
+        Back to Dashboard
+    </a>
+
+{% else %}
+
+    <a href="{% url back_url %}">
+        Back to Dashboard
+    </a>
+
+{% endif %}
+
+
+<br><br>
+
+
+<!-- Complaint Timeline -->
+
+<hr>
+
+<h3>Complaint Timeline</h3>
+
+{% for history in complaint.history.all %}
+
+    <div>
+
+        <p>
+            <strong>Status:</strong>
+            {{ history.status }}
+        </p>
+
+        <p>
+            <strong>Changed By:</strong>
+            {{ history.changed_by.username }}
+        </p>
+
+        <p>
+            <strong>Date:</strong>
+            {{ history.changed_at }}
+        </p>
+
+        {% if history.remarks %}
+
+            <p>
+                <strong>Remarks:</strong>
+                {{ history.remarks }}
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    <hr>
+
+{% empty %}
+
+    <p>
+        No status history available.
+    </p>
+
+{% endfor %}
+
+
+<!-- Citizen Feedback -->
+
+{% if request.user.role == "CITIZEN" and complaint.status == "RESOLVED" %}
+
+    {% if complaint.feedback_rating %}
+
+        <p>
+            <b>Your Rating:</b>
+            {{ complaint.feedback_rating }} / 5
+        </p>
+
+        <p>
+            <b>Your Feedback:</b>
+            {{ complaint.feedback_comment }}
+        </p>
+
+    {% else %}
+
+        <a
+            href="{% url 'submit_feedback' complaint_id=complaint.complaint_id %}"
+            class="btn btn-success"
+        >
+            Give Feedback
+        </a>
+
+    {% endif %}
+
+
+    <br><br>
+
+
+    <a
+        href="{% url 'reopen_complaint' pk=complaint.id %}"
+        class="btn btn-warning"
+    >
+        Reopen Complaint
+    </a>
+
+{% endif %}
+
+
+</body>
+
+</html>

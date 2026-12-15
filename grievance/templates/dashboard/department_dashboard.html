@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Department Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Hero Banner (Dept Head-themed) -->
+<div class="hero-banner mb-6" style="background:linear-gradient(135deg,#78350f 0%,#b45309 60%,#f59e0b 100%);">
+    <div class="hero-content">
+        <div class="hero-badge">Department Head Oversight</div>
+        <h2>{{ department.department_name|default:"Department Administration" }}</h2>
+        <p>
+            Welcome, {{ request.user.get_full_name|default:request.user.username }}.
+            Review citizen complaints under your jurisdiction, allocate cases to officers, and ensure prompt resolution.
+        </p>
+        <div class="hero-actions">
+            <a href="{% url 'department_complaints' %}" class="btn btn-light">Manage Department Complaints</a>
+        </div>
+    </div>
+    <div class="hero-icon" aria-hidden="true">
+        <i class="bi bi-building"></i>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <div>
+                <div class="stat-title">Department Total</div>
+                <div class="stat-number num-primary">{{ total|default:0 }}</div>
+            </div>
+            <div class="stat-icon-box icon-blue">
+                <i class="bi bi-folder2-open" aria-hidden="true" style="font-size: 1.25rem;"></i>
+            </div>
+        </div>
+        <div class="stat-footer">Complaints under your department</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <div>
+                <div class="stat-title">Pending / Unassigned</div>
+                <div class="stat-number num-warning">{{ pending|default:0 }}</div>
+            </div>
+            <div class="stat-icon-box icon-yellow">
+                <i class="bi bi-hourglass-split" aria-hidden="true" style="font-size: 1.25rem;"></i>
+            </div>
+        </div>
+        <div class="stat-footer">Needs officer assignment</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <div>
+                <div class="stat-title">Under Action</div>
+                <div class="stat-number" style="color:var(--info-dark);">{{ in_progress|default:0 }}</div>
+            </div>
+            <div class="stat-icon-box icon-cyan">
+                <i class="bi bi-gear" aria-hidden="true" style="font-size: 1.25rem;"></i>
+            </div>
+        </div>
+        <div class="stat-footer">Assigned to department officers</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <div>
+                <div class="stat-title">Resolved</div>
+                <div class="stat-number num-success">{{ resolved|default:0 }}</div>
+            </div>
+            <div class="stat-icon-box icon-green">
+                <i class="bi bi-check2-circle" aria-hidden="true" style="font-size: 1.25rem;"></i>
+            </div>
+        </div>
+        <div class="stat-footer">Successfully resolved</div>
+    </div>
+</div>
+
+<!-- Complaints Roster Table -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h5>Department Complaints Roster</h5>
+            <div class="card-header-subtitle">Directly allocate officers to pending complaints</div>
+        </div>
+        <a href="{% url 'department_complaints' %}" class="btn btn-outline-primary btn-sm">View Full Roster</a>
+    </div>
+    <div class="card-body-flush">
+        {% if department_complaints %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Citizen</th>
+                        <th>Title</th>
+                        <th>Priority</th>
+                        <th>Assigned Officer</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in department_complaints %}
+                    <tr>
+                        <td><a href="{% url 'track_complaint' c.complaint_id %}" class="complaint-code">{{ c.complaint_id }}</a></td>
+                        <td><div class="font-semibold">{{ c.citizen.username }}</div></td>
+                        <td>
+                            <div class="font-bold text-dark">{{ c.title }}</div>
+                            <div class="text-xs text-muted">{{ c.location }}</div>
+                        </td>
+                        <td><span class="badge-priority priority-{{ c.priority|lower }}">{{ c.get_priority_display }}</span></td>
+                        <td>
+                            {% if c.assigned_officer %}
+                                <span class="badge" style="background:var(--purple-light);color:var(--purple);border:1px solid rgba(123,45,139,.25);">{{ c.assigned_officer.username }}</span>
+                            {% else %}
+                                <span class="badge badge-danger">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge-status status-{{ c.status|lower }}">{{ c.get_status_display }}</span></td>
+                        <td style="text-align:right;">
+                            <a href="{% url 'assign_officer' c.id %}" class="btn btn-primary btn-sm">
+                                {% if c.assigned_officer %}Reassign{% else %}Assign Officer{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="bi bi-folder2-open" aria-hidden="true" style="font-size: 2rem;"></i>
+            </div>
+            <h5>No Complaints for This Department</h5>
+            <p>Currently there are no complaints logged under {{ department.department_name }}.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

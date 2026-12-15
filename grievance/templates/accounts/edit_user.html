@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Edit User: {{ user_obj.username }}{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:1.5rem;">
+    <a href="{% url 'manage_users' %}" class="back-btn">← Back to User List</a>
+    <h2>Modify User Privileges &amp; Role</h2>
+    <div class="page-header-subtitle">Update account role permissions, departmental affiliation, and account status</div>
+</div>
+
+<div style="max-width:640px;margin:0 auto;">
+    <div class="card shadow-md">
+        <div class="card-header">
+            <div>
+                <h5>Account Profile: {{ user_obj.username }}</h5>
+                <div class="card-header-subtitle">Member since {{ user_obj.date_joined|date:"d M Y" }}</div>
+            </div>
+            <span class="badge role-{{ user_obj.role|lower }}">{{ user_obj.get_role_display|default:user_obj.role }}</span>
+        </div>
+        <div class="card-body">
+
+            <!-- User Meta -->
+            <div class="d-flex items-center gap-3 info-block mb-5">
+                <div class="user-avatar" style="width:52px;height:52px;font-size:1.3rem;flex-shrink:0;background:var(--gradient-primary);">{{ user_obj.username|make_list|first|upper }}</div>
+                <div>
+                    <div class="font-bold text-dark" style="font-size:1.1rem;">{{ user_obj.get_full_name|default:user_obj.username }}</div>
+                    <div class="text-sm text-muted">{{ user_obj.email|default:"No email" }} • {{ user_obj.phone|default:"No phone" }}</div>
+                </div>
+            </div>
+
+            {% if form.errors %}
+            <div class="alert alert-danger mb-4">
+                <span class="alert-icon">⚠</span>
+                <div class="alert-body">{{ form.errors }}</div>
+            </div>
+            {% endif %}
+
+            <form method="POST" data-loading>
+                {% csrf_token %}
+
+                <!-- Role -->
+                <div class="form-group">
+                    <label class="form-label" for="id_role">System Role <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <i class="bi bi-shield-check" aria-hidden="true"></i>
+                        </span>
+                        {{ form.role }}
+                    </div>
+                    <div class="form-hint">Administrators have system-wide oversight. Department heads allocate complaints. Officers resolve complaints. Citizens submit complaints.</div>
+                </div>
+
+                <!-- Department -->
+                <div class="form-group">
+                    <label class="form-label" for="id_department">Assigned Department</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <i class="bi bi-building" aria-hidden="true"></i>
+                        </span>
+                        {{ form.department }}
+                    </div>
+                    <div class="form-hint">Mandatory for Field Officers and Department Heads. Citizens and Admins should not have a department.</div>
+                </div>
+
+                <!-- Active Status -->
+                <div class="info-block" style="padding:1.1rem 1.25rem;margin-bottom:1.25rem;">
+                    <div class="d-flex items-center gap-3">
+                        {{ form.is_active }}
+                        <label class="font-bold text-dark" for="id_is_active" style="cursor:pointer;">Account Active Status</label>
+                    </div>
+                    <div class="form-hint" style="margin-top:.375rem;margin-bottom:0;">If unchecked, this user will be prevented from logging in to the portal.</div>
+                </div>
+
+                <div class="d-flex justify-between items-center border-top" style="padding-top:1.25rem;">
+                    <a href="{% url 'manage_users' %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2" aria-hidden="true"></i>
+                        Save User Permissions
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

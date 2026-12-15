@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CivicResolve" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/civic_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/civic_secondary</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/civic_primary_soft</item>
+        <item name="colorOnSecondaryContainer">@color/civic_primary</item>
+        <item name="android:colorBackground">@color/civic_background</item>
+        <item name="colorSurface">@color/civic_surface</item>
+        <item name="colorOnSurface">@color/civic_text_primary</item>
+        <item name="colorSurfaceVariant">@color/civic_surface</item>
+        <item name="colorOnSurfaceVariant">@color/civic_text_muted</item>
+        <item name="colorOutline">@color/civic_border</item>
+        <item name="android:textColorPrimary">@color/civic_text_primary</item>
+        <item name="android:textColorSecondary">@color/civic_text_muted</item>
+        <item name="android:statusBarColor">@color/civic_brand_bg</item>
+    </style>
+
+    <style name="Theme.CivicResolve.Splash" parent="Theme.CivicResolve">
+        <item name="android:windowBackground">@color/civic_brand_bg</item>
+    </style>
+</resources>

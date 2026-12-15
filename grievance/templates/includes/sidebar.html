@@ -1,0 +1,157 @@
+<nav class="sidebar-inner" aria-label="Sidebar Navigation">
+
+    <!-- ADMIN MENU -->
+    {% if user.role == "ADMIN" %}
+        <div class="sidebar-section-title">Administration</div>
+        <div class="sidebar-nav">
+            <a href="{% url 'admin_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                </span>
+                Overview
+            </a>
+            <a href="{% url 'manage_users' %}" class="sidebar-link {% if request.resolver_match.url_name == 'manage_users' or request.resolver_match.url_name == 'edit_user' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                </span>
+                Manage Users
+            </a>
+            <a href="{% url 'manage_departments' %}" class="sidebar-link {% if request.resolver_match.url_name == 'manage_departments' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                </span>
+                Departments &amp; Categories
+            </a>
+            <a href="{% url 'officer_performance' %}" class="sidebar-link {% if request.resolver_match.url_name == 'officer_performance' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-person-badge" aria-hidden="true"></i>
+                </span>
+                Officers Performance
+            </a>
+            <a href="{% url 'admin_reports' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_reports' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                </span>
+                Reports &amp; Analytics
+            </a>
+            <a href="{% url 'search_complaints' %}" class="sidebar-link {% if request.resolver_match.url_name == 'search_complaints' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                </span>
+                Search Complaints
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- CITIZEN MENU -->
+    {% if user.role == "CITIZEN" %}
+        <div class="sidebar-section-title">My Portal</div>
+        <div class="sidebar-nav">
+            <a href="{% url 'dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'citizen_dashboard' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                </span>
+                Dashboard
+            </a>
+            <a href="{% url 'complaint_create' %}" class="sidebar-link {% if request.resolver_match.url_name == 'complaint_create' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                </span>
+                Lodge Grievance
+            </a>
+            <a href="{% url 'my_complaints' %}" class="sidebar-link {% if request.resolver_match.url_name == 'my_complaints' or request.resolver_match.url_name == 'track_complaint' or request.resolver_match.url_name == 'complaint_detail' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-folder2-open" aria-hidden="true"></i>
+                </span>
+                My Grievances
+            </a>
+            <a href="{% url 'search_complaints' %}" class="sidebar-link {% if request.resolver_match.url_name == 'search_complaints' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                </span>
+                Track Complaint
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- DEPARTMENT HEAD MENU -->
+    {% if user.role == "DEPARTMENT_HEAD" %}
+        <div class="sidebar-section-title">Department</div>
+        <div class="sidebar-nav">
+            <a href="{% url 'dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'department_dashboard' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                </span>
+                Dept Dashboard
+            </a>
+            <a href="{% url 'department_complaints' %}" class="sidebar-link {% if request.resolver_match.url_name == 'department_complaints' or request.resolver_match.url_name == 'assign_officer' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-card-checklist" aria-hidden="true"></i>
+                </span>
+                Department Cases
+            </a>
+            <a href="{% url 'officer_performance' %}" class="sidebar-link {% if request.resolver_match.url_name == 'officer_performance' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-person-badge" aria-hidden="true"></i>
+                </span>
+                Officers Performance
+            </a>
+            <a href="{% url 'reports' %}" class="sidebar-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                </span>
+                Reports
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- OFFICER MENU -->
+    {% if user.role == "OFFICER" %}
+        <div class="sidebar-section-title">Officer Console</div>
+        <div class="sidebar-nav">
+            <a href="{% url 'dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'officer_dashboard' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                </span>
+                Officer Dashboard
+            </a>
+            <a href="{% url 'officer_complaints' %}" class="sidebar-link {% if request.resolver_match.url_name == 'officer_complaints' or request.resolver_match.url_name == 'resolve_complaint' or request.resolver_match.url_name == 'update_status' %}active{% endif %}">
+                <span class="link-icon">
+                    <i class="bi bi-folder-check" aria-hidden="true"></i>
+                </span>
+                Assigned Cases
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- COMMON — Notifications -->
+    <div class="sidebar-section-title">Communication</div>
+    <div class="sidebar-nav">
+        <a href="{% url 'notifications' %}" class="sidebar-link {% if request.resolver_match.url_name == 'notifications' or request.resolver_match.url_name == 'notification_detail' %}active{% endif %}">
+            <span class="link-icon">
+                <i class="bi bi-bell" aria-hidden="true"></i>
+            </span>
+            Notifications
+            {% if global_unread_count and global_unread_count > 0 %}
+                <span class="sidebar-badge">{{ global_unread_count }}</span>
+            {% endif %}
+        </a>
+        <a href="{% url 'profile_settings' %}" class="sidebar-link {% if request.resolver_match.url_name == 'profile_settings' %}active{% endif %}">
+            <span class="link-icon">
+                <i class="bi bi-person-gear" aria-hidden="true"></i>
+            </span>
+            Profile Settings
+        </a>
+    </div>
+
+    <!-- Helpline CTA -->
+    <div class="sidebar-cta">
+        <span class="cta-icon">
+            <i class="bi bi-telephone-outbound" aria-hidden="true"></i>
+        </span>
+        <h6>Citizen Helpline</h6>
+        <p>Need immediate support?</p>
+        <span class="helpline-number">1800-11-2026</span>
+    </div>
+
+</nav>

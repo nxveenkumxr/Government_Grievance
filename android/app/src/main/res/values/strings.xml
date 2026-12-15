@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CivicConnect</string>
+    <string name="app_tagline">Real-Time Government Grievance &amp; Resolution Portal</string>
+    <string name="nav_dashboard">Home</string>
+    <string name="nav_complaints">Complaints</string>
+    <string name="nav_new_complaint">New Issue</string>
+    <string name="nav_visits">Field Visits</string>
+    <string name="nav_officers">Officers</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_users">Users</string>
+    <string name="nav_departments">Depts</string>
+    <string name="nav_notifications">Alerts</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="action_sign_in">Sign In</string>
+    <string name="action_forgot_password">Forgot Password?</string>
+    <string name="action_public_track">Public Track &amp; Stats</string>
+    <string name="action_save_draft">Save Offline Draft</string>
+    <string name="action_sync_now">Sync Offline Queue</string>
+    <string name="help_and_faq">Help, FAQ &amp; Legal</string>
+    <string name="language_toggle">Language: English / தமிழ்</string>
+    <string name="theme_toggle">Theme: Light / Dark</string>
+</resources>

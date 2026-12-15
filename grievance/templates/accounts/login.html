@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to CivicResolve to submit complaints, track progress and view updates.">
+    <title>CivicResolve | Login</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-body">
+
+<div class="auth-page-wrapper">
+    <div class="auth-container">
+
+        <!-- ===== LEFT SIDE: Brand & Context ===== -->
+        <div class="auth-brand-side">
+            <a href="{% url 'home' %}" class="auth-brand-link">
+                <span class="auth-brand-badge" style="background:#ffffff;border:1px solid #dbe4f0;padding:3px;">
+                    <img src="{% static 'img/civic_logo.png' %}" alt="Portal Logo" style="width:100%;height:100%;object-fit:contain;">
+                </span>
+                <span class="auth-brand-name">CivicResolve</span>
+            </a>
+
+            <h1 class="auth-headline">Your civic issues,<br>all in one place.</h1>
+            <p class="auth-subhead">
+                Sign in to submit complaints, follow progress and stay informed.
+            </p>
+
+            <!-- Mini Tracking Illustration Preview -->
+            <div class="auth-preview-badge">
+                <div class="auth-preview-header">
+                    <span class="auth-preview-code">Complaint #GRV000003</span>
+                    <span class="status-badge status-in_progress">In Progress</span>
+                </div>
+                <div style="font-weight:700;color:var(--text-heading);margin-bottom:0.6rem;">Road Resurfacing Request</div>
+                <div class="auth-preview-item">✓ Submitted &bull; Under Review</div>
+                <div class="auth-preview-item">✓ Assigned to Field Officer</div>
+                <div class="auth-preview-item" style="color:var(--secondary);font-weight:600;">● Repair In Progress</div>
+            </div>
+
+            <div class="auth-side-footer">
+                &copy; 2026 CivicResolve Government Grievance Portal
+            </div>
+        </div>
+
+        <!-- ===== RIGHT SIDE: Login Card ===== -->
+        <div class="auth-side-card">
+            <div class="auth-form-card">
+                <div class="auth-card-header">
+                    <span class="auth-card-eyebrow">Portal Sign In</span>
+                    <h2 class="auth-card-title" style="margin-bottom:0.35rem;">Welcome back</h2>
+                    <p style="color:var(--text-secondary);font-size:0.925rem;margin:0;">Sign in to continue to CivicResolve.</p>
+                </div>
+
+                {% if messages %}
+                <div class="auth-messages">
+                    {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %}" role="alert">
+                        <span class="alert-icon">{% if message.tags == 'error' %}✕{% elif message.tags == 'success' %}✓{% else %}ℹ{% endif %}</span>
+                        <div class="alert-body">{{ message }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{% url 'login' %}" id="login-form" autocomplete="off" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="id_username">
+                            Username or email <span class="required">*</span>
+                        </label>
+                        <input type="text" name="username" id="id_username" class="form-control" placeholder="Enter your username or email" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <div class="label-row-between">
+                            <label class="form-label mb-0" for="id_password">
+                                Password <span class="required">*</span>
+                            </label>
+                            <a href="javascript:void(0)" onclick="alert('Password reset is managed by portal administrator. Please contact support@civicresolve.local if needed.')" class="forgot-link">
+                                Forgot password?
+                            </a>
+                        </div>
+                        <div class="password-wrapper">
+                            <input type="password" name="password" id="id_password" class="form-control" placeholder="Enter your password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required>
+                            <button type="button" class="password-toggle" id="pwd-toggle-btn" aria-label="Toggle password visibility">
+                                <i class="bi bi-eye" id="pwd-icon" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full mt-2" id="login-submit-btn">
+                        Sign In
+                    </button>
+                </form>
+
+                <div class="auth-card-footer">
+                    <span>Don't have an account?</span>
+                    <a href="{% url 'register' %}" class="register-link">Create an account</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+(function(){
+    var btn = document.getElementById('pwd-toggle-btn');
+    var input = document.getElementById('id_password');
+    var icon = document.getElementById('pwd-icon');
+    if(btn && input){
+        btn.addEventListener('click', function(){
+            var isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            if(icon){
+                icon.className = isPass ? 'bi bi-eye-slash' : 'bi bi-eye';
+            }
+        });
+    }
+
+    var form = document.getElementById('login-form');
+    var submitBtn = document.getElementById('login-submit-btn');
+    if(form && submitBtn){
+        form.addEventListener('submit', function(){
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = 'Signing in...';
+        });
+    }
+})();
+</script>
+
+</body>
+</html>

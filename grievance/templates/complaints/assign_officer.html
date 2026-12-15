@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Assign Officer #{{ complaint.complaint_id }}{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:1.5rem;">
+    <a href="{% url 'department_complaints' %}" class="back-btn">← Back to Department Complaints</a>
+    <h2>Officer Allocation Console</h2>
+    <div class="page-header-subtitle">Select and assign a designated departmental officer to investigate this complaint</div>
+</div>
+
+<div class="grid-2" style="align-items:start;gap:1.5rem;">
+
+    <!-- Assignment Form -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Officer Selection</h5>
+            <span class="badge badge-primary">Dept: {{ complaint.department.department_name }}</span>
+        </div>
+        <div class="card-body">
+            {% if form.errors %}
+            <div class="alert alert-danger mb-4">
+                <span class="alert-icon">⚠</span>
+                <div class="alert-body">{{ form.errors }}</div>
+            </div>
+            {% endif %}
+
+            <form method="POST" data-loading>
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label" for="id_assigned_officer">
+                        Choose Designated Field Officer <span class="required">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <i class="bi bi-person-badge" aria-hidden="true"></i>
+                        </span>
+                        <select name="assigned_officer" id="id_assigned_officer" class="form-select" required>
+                            <option value="" disabled selected>-- Select an Officer from {{ complaint.department.department_name }} --</option>
+                            {% for officer in form.fields.assigned_officer.queryset %}
+                                <option value="{{ officer.id }}" {% if complaint.assigned_officer_id == officer.id %}selected{% endif %}>
+                                    {{ officer.get_full_name|default:officer.username }} ({{ officer.email }})
+                                </option>
+                            {% empty %}
+                                <option disabled>No officers registered under this department yet</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-hint">The selected officer will receive an email notification and this complaint will appear in their active worklist.</div>
+                </div>
+
+                <div class="d-flex justify-between items-center border-top" style="padding-top:1.25rem;">
+                    <a href="{% url 'department_complaints' %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2" aria-hidden="true"></i>
+                        Confirm Officer Assignment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Case Overview -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Complaint Overview</h5>
+            <span class="badge-priority priority-{{ complaint.priority|lower }}">{{ complaint.get_priority_display }}</span>
+        </div>
+        <div class="card-body">
+            <div style="display:flex;align-items:center;gap:.625rem;margin-bottom:.75rem;">
+                <span class="complaint-code">{{ complaint.complaint_id }}</span>
+                <span class="text-muted text-sm">• Lodged {{ complaint.created_at|date:"d M Y" }}</span>
+            </div>
+            <h5 style="font-size:1.05rem;margin-bottom:1rem;">{{ complaint.title }}</h5>
+
+            <div class="description-block" style="max-height:160px;overflow-y:auto;margin-bottom:1.25rem;font-size:.85rem;">{{ complaint.description }}</div>
+
+            <div class="detail-grid detail-grid-2">
+                <div class="info-block" style="padding:.75rem 1rem;">
+                    <span class="detail-label">Location</span>
+                    <span class="detail-value" style="font-size:.88rem;">{{ complaint.location }}</span>
+                </div>
+                <div class="info-block" style="padding:.75rem 1rem;">
+                    <span class="detail-label">Complainant</span>
+                    <span class="detail-value" style="font-size:.88rem;">{{ complaint.citizen.username }}</span>
+                </div>
+            </div>
+
+            {% if complaint.image %}
+            <div class="border-top" style="padding-top:1rem;margin-top:1rem;">
+                <span class="detail-label">Attached Site Photo</span>
+                <a href="{{ complaint.image.url }}" target="_blank">
+                    <img src="{{ complaint.image.url }}" alt="Evidence" style="width:100%;max-height:130px;object-fit:cover;border-radius:var(--radius-md);margin-top:.5rem;border:1px solid var(--border);">
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

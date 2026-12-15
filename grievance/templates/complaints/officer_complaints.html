@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Assigned Complaints{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Assigned Complaints Worklist</h2>
+        <div class="page-header-subtitle">Manage complaints assigned to your jurisdiction, update progress, and record resolutions</div>
+    </div>
+    <span class="badge badge-primary" style="font-size:.85rem;padding:6px 16px;">Total: {{ complaints.paginator.count }}</span>
+</div>
+
+<div class="filter-bar mb-3">
+    <form method="GET">
+        <div class="filter-row">
+            <div class="filter-field">
+                <label for="offSearch">Search</label>
+                <input type="text" name="search" id="offSearch" class="form-control" placeholder="ID, title, or location..." value="{{ search }}">
+            </div>
+            <div class="filter-field">
+                <label for="offStatus">Status</label>
+                <select name="status" id="offStatus" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="ASSIGNED" {% if selected_status == "ASSIGNED" %}selected{% endif %}>Assigned</option>
+                    <option value="UNDER_REVIEW" {% if selected_status == "UNDER_REVIEW" %}selected{% endif %}>Under Review</option>
+                    <option value="IN_PROGRESS" {% if selected_status == "IN_PROGRESS" %}selected{% endif %}>In Progress</option>
+                    <option value="RESOLVED" {% if selected_status == "RESOLVED" %}selected{% endif %}>Resolved</option>
+                    <option value="REJECTED" {% if selected_status == "REJECTED" %}selected{% endif %}>Rejected</option>
+                    <option value="CLOSED" {% if selected_status == "CLOSED" %}selected{% endif %}>Closed</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="offSort">Sort By</label>
+                <select name="sort" id="offSort" class="form-select">
+                    <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Newest First</option>
+                    <option value="oldest" {% if selected_sort == "oldest" %}selected{% endif %}>Oldest First</option>
+                    <option value="status" {% if selected_sort == "status" %}selected{% endif %}>Status</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                {% if search or selected_status %}
+                    <a href="{% url 'officer_complaints' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h5>Assigned Complaints Roster</h5>
+            <div class="card-header-subtitle">Complaints allocated to {{ request.user.get_full_name|default:request.user.username }}</div>
+        </div>
+    </div>
+    <div class="card-body-flush">
+        {% if complaints %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Citizen</th>
+                        <th>Subject &amp; Location</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Date Assigned</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in complaints %}
+                    <tr>
+                        <td><a href="{% url 'track_complaint' c.complaint_id %}" class="complaint-code">{{ c.complaint_id }}</a></td>
+                        <td>
+                            <div class="font-semibold text-dark">{{ c.citizen.get_full_name|default:c.citizen.username }}</div>
+                            <div class="text-xs text-muted">{{ c.citizen.phone|default:"No phone" }}</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'complaint_detail' c.complaint_id %}" class="font-bold text-dark" style="text-decoration:none;display:block;">{{ c.title }}</a>
+                            <div class="text-xs text-muted">{{ c.location }}</div>
+                        </td>
+                        <td><span class="badge-priority priority-{{ c.priority|lower }}">{{ c.get_priority_display }}</span></td>
+                        <td><span class="badge-status status-{{ c.status|lower }}">{{ c.get_status_display }}</span></td>
+                        <td><span class="text-sm text-muted">{{ c.created_at|date:"d M Y" }}</span></td>
+                        <td style="text-align:right;">
+                            <div class="d-flex gap-2 justify-end">
+                                <a href="{% url 'update_status' c.id %}" class="btn btn-outline-primary btn-sm">Update</a>
+                                <a href="{% url 'resolve_complaint' c.id %}" class="btn btn-success btn-sm">Resolve</a>
+                                <a href="{% url 'complaint_detail' c.complaint_id %}" class="btn btn-outline-secondary btn-sm">View</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "includes/pagination.html" with page_obj=complaints %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">✓</div>
+            <h5>No Complaints Assigned</h5>
+            <p>There are currently no active complaints allocated to your queue.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

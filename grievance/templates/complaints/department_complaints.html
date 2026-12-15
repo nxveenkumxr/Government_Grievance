@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}CivicResolve | Department Complaints{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Department Complaints Roster</h2>
+        <div class="page-header-subtitle">Dept: <strong>{{ request.user.department.department_name|default:"General Administration" }}</strong> — Monitor complaint allocations and resolution progress</div>
+    </div>
+    <span class="badge badge-primary" style="font-size:.85rem;padding:6px 16px;">Total: {{ complaints.paginator.count }}</span>
+</div>
+
+<div class="filter-bar mb-3">
+    <form method="GET">
+        <div class="filter-row">
+            <div class="filter-field">
+                <label for="deptSearch">Search</label>
+                <input type="text" name="search" id="deptSearch" class="form-control" placeholder="ID, title, or location..." value="{{ search }}">
+            </div>
+            <div class="filter-field">
+                <label for="deptStatus">Status</label>
+                <select name="status" id="deptStatus" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="PENDING" {% if selected_status == "PENDING" %}selected{% endif %}>Pending / Review</option>
+                    <option value="ASSIGNED" {% if selected_status == "ASSIGNED" %}selected{% endif %}>Assigned</option>
+                    <option value="IN_PROGRESS" {% if selected_status == "IN_PROGRESS" %}selected{% endif %}>In Progress</option>
+                    <option value="RESOLVED" {% if selected_status == "RESOLVED" %}selected{% endif %}>Resolved</option>
+                    <option value="REJECTED" {% if selected_status == "REJECTED" %}selected{% endif %}>Rejected</option>
+                    <option value="CLOSED" {% if selected_status == "CLOSED" %}selected{% endif %}>Closed</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="deptPriority">Priority</label>
+                <select name="priority" id="deptPriority" class="form-select">
+                    <option value="">All Priorities</option>
+                    <option value="LOW" {% if selected_priority == "LOW" %}selected{% endif %}>Low</option>
+                    <option value="MEDIUM" {% if selected_priority == "MEDIUM" %}selected{% endif %}>Medium</option>
+                    <option value="HIGH" {% if selected_priority == "HIGH" %}selected{% endif %}>High</option>
+                    <option value="EMERGENCY" {% if selected_priority == "EMERGENCY" %}selected{% endif %}>Emergency</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="deptSort">Sort By</label>
+                <select name="sort" id="deptSort" class="form-select">
+                    <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Newest First</option>
+                    <option value="oldest" {% if selected_sort == "oldest" %}selected{% endif %}>Oldest First</option>
+                    <option value="status" {% if selected_sort == "status" %}selected{% endif %}>Status</option>
+                    <option value="priority" {% if selected_sort == "priority" %}selected{% endif %}>Priority</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                {% if search or selected_status or selected_priority %}
+                    <a href="{% url 'department_complaints' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h5>Registered Complaints Under Your Jurisdiction</h5>
+            <div class="card-header-subtitle">Directly allocate officers to unassigned complaints</div>
+        </div>
+    </div>
+    <div class="card-body-flush">
+        {% if complaints %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Citizen</th>
+                        <th>Title &amp; Location</th>
+                        <th>Priority</th>
+                        <th>Assigned Officer</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in complaints %}
+                    <tr>
+                        <td><a href="{% url 'track_complaint' c.complaint_id %}" class="complaint-code">{{ c.complaint_id }}</a></td>
+                        <td>
+                            <div class="font-semibold text-dark">{{ c.citizen.get_full_name|default:c.citizen.username }}</div>
+                            <div class="text-xs text-muted">{{ c.citizen.phone|default:"" }}</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'complaint_detail' c.complaint_id %}" class="font-bold text-dark" style="text-decoration:none;display:block;">{{ c.title }}</a>
+                            <div class="text-xs text-muted">{{ c.location }}</div>
+                        </td>
+                        <td><span class="badge-priority priority-{{ c.priority|lower }}">{{ c.get_priority_display }}</span></td>
+                        <td>
+                            {% if c.assigned_officer %}
+                                <span class="badge" style="background:var(--purple-light);color:var(--purple);border:1px solid rgba(123,45,139,.25);">{{ c.assigned_officer.username }}</span>
+                            {% else %}
+                                <span class="badge badge-danger">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge-status status-{{ c.status|lower }}">{{ c.get_status_display }}</span></td>
+                        <td><span class="text-sm text-muted">{{ c.created_at|date:"d M Y" }}</span></td>
+                        <td style="text-align:right;">
+                            <div class="d-flex gap-2 justify-end">
+                                <a href="{% url 'assign_officer' c.id %}" class="btn btn-primary btn-sm">{% if c.assigned_officer %}Reassign{% else %}Assign{% endif %}</a>
+                                <a href="{% url 'complaint_detail' c.complaint_id %}" class="btn btn-outline-secondary btn-sm">View</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "includes/pagination.html" with page_obj=complaints %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="bi bi-folder2-open" aria-hidden="true" style="font-size: 2rem;"></i>
+            </div>
+            <h5>No Complaints Found</h5>
+            <p>There are no complaints logged under your department at this time.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,47 @@
+<footer class="portal-footer" role="contentinfo">
+    <div class="footer-container">
+        <div class="footer-brand-col">
+            <div class="footer-brand-title">CivicResolve</div>
+            <div class="footer-brand-subtitle">Public Grievance &amp; Resolution Portal</div>
+            <p class="footer-brand-desc">A simple platform for reporting and tracking civic complaints.</p>
+        </div>
+
+        <div class="footer-nav-groups">
+            <div class="footer-nav-col">
+                <div class="footer-nav-heading">Platform</div>
+                <ul class="footer-nav-list">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'home' %}#how-it-works">How It Works</a></li>
+                    <li><a href="{% url 'home' %}#about">About</a></li>
+                    <li><a href="{% url 'home' %}#contact">Contact</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-nav-col">
+                <div class="footer-nav-heading">Account</div>
+                <ul class="footer-nav-list">
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'logout' %}">Sign Out</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Sign In</a></li>
+                        <li><a href="{% url 'register' %}">Create Account</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div class="footer-nav-col">
+                <div class="footer-nav-heading">Support</div>
+                <ul class="footer-nav-list">
+                    <li><a href="{% url 'home' %}#contact">Help</a></li>
+                    <li><a href="javascript:void(0)" onclick="alert('CivicResolve is a portfolio civic technology project.')">Privacy</a></li>
+                    <li><a href="javascript:void(0)" onclick="alert('CivicResolve terms of service demonstration.')">Terms</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <div class="footer-bottom-text">&copy; 2026 CivicResolve Portfolio Project</div>
+    </div>
+</footer>

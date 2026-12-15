@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create your CivicResolve account to submit and track public complaints.">
+    <title>CivicResolve | Register</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-body">
+
+<div class="auth-page-wrapper">
+    <div class="auth-container register-container">
+
+        <!-- ===== LEFT SIDE: Brand & Context ===== -->
+        <div class="auth-brand-side">
+            <a href="{% url 'home' %}" class="auth-brand-link">
+                <span class="auth-brand-badge" style="background:#ffffff;border:1px solid #dbe4f0;padding:3px;">
+                    <img src="{% static 'img/civic_logo.png' %}" alt="Portal Logo" style="width:100%;height:100%;object-fit:contain;">
+                </span>
+                <span class="auth-brand-name">CivicResolve</span>
+            </a>
+
+            <h1 class="auth-headline">Your civic issues,<br>all in one place.</h1>
+            <p class="auth-subhead">
+                Join CivicResolve to submit complaints, follow progress and stay informed.
+            </p>
+
+            <div class="auth-preview-checklist">
+                <div class="check-item">
+                    <i class="bi bi-check-circle-fill" style="color:var(--success);" aria-hidden="true"></i>
+                    <span>Simple complaint submission with photo or PDF evidence</span>
+                </div>
+                <div class="check-item">
+                    <i class="bi bi-check-circle-fill" style="color:var(--success);" aria-hidden="true"></i>
+                    <span>Real-time status updates from assigned officers</span>
+                </div>
+                <div class="check-item">
+                    <i class="bi bi-check-circle-fill" style="color:var(--success);" aria-hidden="true"></i>
+                    <span>Citizen satisfaction feedback upon resolution</span>
+                </div>
+            </div>
+
+            <div class="auth-side-footer">
+                &copy; 2026 CivicResolve Government Grievance Portal
+            </div>
+        </div>
+
+        <!-- ===== RIGHT SIDE: Registration Card ===== -->
+        <div class="auth-side-card">
+            <div class="auth-form-card register-form-card">
+                <div class="auth-card-header">
+                    <span class="auth-card-eyebrow">Citizen Portal</span>
+                    <h2 class="auth-card-title">Create your account</h2>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;margin:0.25rem 0 0;">Join CivicResolve and keep track of your civic complaints.</p>
+                </div>
+
+                {% if form.errors %}
+                <div class="auth-messages">
+                    <div class="alert alert-danger" role="alert">
+                        <span class="alert-icon">⚠</span>
+                        <div class="alert-body">
+                            <strong>Please correct the following:</strong>
+                            <ul style="margin:0.25rem 0 0;padding-left:1.15rem;font-size:0.85rem;">
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>{{ field.label }}: {{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{% url 'register' %}" id="register-form" autocomplete="off">
+                    {% csrf_token %}
+
+                    <!-- First & Last Name -->
+                    <div class="form-row form-row-2 mb-2">
+                        <div class="form-group">
+                            <label class="form-label" for="id_first_name">First Name <span class="required">*</span></label>
+                            <input type="text" name="first_name" id="id_first_name" class="form-control" placeholder="First name" value="{{ form.first_name.value|default:'' }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="id_last_name">Last Name <span class="required">*</span></label>
+                            <input type="text" name="last_name" id="id_last_name" class="form-control" placeholder="Last name" value="{{ form.last_name.value|default:'' }}" required>
+                        </div>
+                    </div>
+
+                    <!-- Username & Email -->
+                    <div class="form-row form-row-2 mb-2">
+                        <div class="form-group">
+                            <label class="form-label" for="id_username">Username <span class="required">*</span></label>
+                            <input type="text" name="username" id="id_username" class="form-control" placeholder="Choose username" value="{{ form.username.value|default:'' }}" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="id_email">Email <span class="required">*</span></label>
+                            <input type="email" name="email" id="id_email" class="form-control" placeholder="name@example.com" value="{{ form.email.value|default:'' }}" autocomplete="off" required>
+                        </div>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="form-group mb-2">
+                        <label class="form-label" for="id_phone">Phone Number <span class="required">*</span></label>
+                        <input type="tel" name="phone" id="id_phone" class="form-control" placeholder="10-digit mobile number" value="{{ form.phone.value|default:'' }}" autocomplete="off" required>
+                    </div>
+
+                    <!-- Password & Confirm -->
+                    <div class="form-row form-row-2 mb-3">
+                        <div class="form-group">
+                            <label class="form-label" for="id_password1">Password <span class="required">*</span></label>
+                            <input type="password" name="password1" id="id_password1" class="form-control" placeholder="Password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="id_password2">Confirm Password <span class="required">*</span></label>
+                            <input type="password" name="password2" id="id_password2" class="form-control" placeholder="Confirm password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full mt-2" id="register-submit-btn">
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="auth-card-footer">
+                    <span>Already have an account?</span>
+                    <a href="{% url 'login' %}" class="register-link">Sign In</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+(function(){
+    var form = document.getElementById('register-form');
+    var btn = document.getElementById('register-submit-btn');
+    if(form && btn){
+        form.addEventListener('submit', function(){
+            btn.disabled = true;
+            btn.innerHTML = 'Creating account...';
+        });
+    }
+})();
+</script>
+
+</body>
+</html>

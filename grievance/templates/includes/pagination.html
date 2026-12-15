@@ -1,0 +1,20 @@
+{% if page_obj.has_other_pages %}
+<div class="pagination-footer">
+    <div class="pagination-counter">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} total)
+    </div>
+    <div class="pagination-buttons">
+        {% if page_obj.has_previous %}
+            <a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i> Prev
+            </a>
+        {% endif %}
+        <span class="page-current">{{ page_obj.number }}</span>
+        {% if page_obj.has_next %}
+            <a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">
+                Next <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}

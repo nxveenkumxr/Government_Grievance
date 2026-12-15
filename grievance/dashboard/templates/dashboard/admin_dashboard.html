@@ -1,0 +1,719 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}
+Admin Dashboard
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- ========================= -->
+    <!-- Dashboard Header -->
+    <!-- ========================= -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="dashboard-title mb-1">
+                Admin Dashboard
+            </h2>
+
+            <p class="text-muted mb-0">
+                Government Grievance Management System
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- Dashboard Cards -->
+    <!-- ========================= -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+
+            <div class="dashboard-card">
+
+                <h5>
+                    Total Users
+                </h5>
+
+                <h2>
+                    {{ total_users }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="dashboard-card">
+
+                <h5>
+                    Departments
+                </h5>
+
+                <h2>
+                    {{ total_departments }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="dashboard-card">
+
+                <h5>
+                    Total Complaints
+                </h5>
+
+                <h2>
+                    {{ total_complaints }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="dashboard-card">
+
+                <h5>
+                    Resolved
+                </h5>
+
+                <h2>
+                    {{ resolved }}
+                </h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- Complaint Status -->
+    <!-- ========================= -->
+
+    <div class="row g-4">
+
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <h4 class="section-title">
+                        Complaint Status
+                    </h4>
+
+
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered table-striped">
+
+                            <thead class="table-dark">
+
+                                <tr>
+
+                                    <th>
+                                        Status
+                                    </th>
+
+                                    <th>
+                                        Count
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                <tr>
+
+                                    <td>
+                                        Pending
+                                    </td>
+
+                                    <td>
+                                        {{ pending }}
+                                    </td>
+
+                                </tr>
+
+
+                                <tr>
+
+                                    <td>
+                                        Assigned
+                                    </td>
+
+                                    <td>
+                                        {{ assigned }}
+                                    </td>
+
+                                </tr>
+
+
+                                <tr>
+
+                                    <td>
+                                        In Progress
+                                    </td>
+
+                                    <td>
+                                        {{ progress }}
+                                    </td>
+
+                                </tr>
+
+
+                                <tr>
+
+                                    <td>
+                                        Resolved
+                                    </td>
+
+                                    <td>
+                                        {{ resolved }}
+                                    </td>
+
+                                </tr>
+
+
+                                <tr>
+
+                                    <td>
+                                        Rejected
+                                    </td>
+
+                                    <td>
+                                        {{ rejected }}
+                                    </td>
+
+                                </tr>
+
+
+                                <tr>
+
+                                    <td>
+                                        Closed
+                                    </td>
+
+                                    <td>
+                                        {{ closed }}
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- Status Pie Chart -->
+        <!-- ========================= -->
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <h4 class="section-title">
+                        Complaint Status Chart
+                    </h4>
+
+                    <canvas id="statusChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- Department Chart -->
+    <!-- ========================= -->
+
+    <div class="card border-0 shadow-sm mt-4">
+
+        <div class="card-body">
+
+            <h4 class="section-title">
+                Department-wise Complaints
+            </h4>
+
+            <canvas id="departmentChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- Recent Complaints -->
+    <!-- ========================= -->
+
+    <div class="card border-0 shadow-sm mt-4">
+
+        <div class="card-body">
+
+            <h4 class="section-title">
+                Recent Complaints
+            </h4>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>
+                                Complaint ID
+                            </th>
+
+                            <th>
+                                Title
+                            </th>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Date
+                            </th>
+
+                            <th>
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for complaint in recent_complaints %}
+
+                        <tr>
+
+                            <td>
+                                {{ complaint.complaint_id }}
+                            </td>
+
+
+                            <td>
+                                {{ complaint.title }}
+                            </td>
+
+
+                            <td>
+                                {{ complaint.department.department_name }}
+                            </td>
+
+
+                            <td>
+
+                                {% if complaint.status == "PENDING" %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+
+                                {% elif complaint.status == "ASSIGNED" %}
+
+                                    <span class="badge bg-primary">
+                                        Assigned
+                                    </span>
+
+                                {% elif complaint.status == "IN_PROGRESS" %}
+
+                                    <span class="badge bg-info text-dark">
+                                        In Progress
+                                    </span>
+
+                                {% elif complaint.status == "RESOLVED" %}
+
+                                    <span class="badge bg-success">
+                                        Resolved
+                                    </span>
+
+                                {% elif complaint.status == "REJECTED" %}
+
+                                    <span class="badge bg-danger">
+                                        Rejected
+                                    </span>
+
+                                {% elif complaint.status == "CLOSED" %}
+
+                                    <span class="badge bg-secondary">
+                                        Closed
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+                                {{ complaint.created_at|date:"d-m-Y H:i" }}
+                            </td>
+
+
+                            <td>
+
+                                <a
+                                    href="{% url 'complaint_detail' complaint_id=complaint.complaint_id %}"
+                                    class="btn btn-sm btn-primary"
+                                >
+                                    View
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td
+                                colspan="6"
+                                class="text-center"
+                            >
+                                No complaints found.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- Department Summary -->
+    <!-- ========================= -->
+
+    <div class="card border-0 shadow-sm mt-4 mb-4">
+
+        <div class="card-body">
+
+            <h4 class="section-title">
+                Department-wise Summary
+            </h4>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <th>
+                                Total
+                            </th>
+
+                            <th>
+                                Pending
+                            </th>
+
+                            <th>
+                                Resolved
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for department in department_summary %}
+
+                        <tr>
+
+                            <td>
+                                {{ department.name }}
+                            </td>
+
+                            <td>
+                                {{ department.total }}
+                            </td>
+
+                            <td>
+                                {{ department.pending }}
+                            </td>
+
+                            <td>
+                                {{ department.resolved }}
+                            </td>
+
+                        </tr>
+
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td
+                                colspan="4"
+                                class="text-center"
+                            >
+                                No department data found.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- Admin Actions -->
+    <!-- ========================= -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h4 class="section-title">
+                Admin Actions
+            </h4>
+
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <a
+                    href="{% url 'manage_users' %}"
+                    class="btn btn-primary dashboard-btn"
+                >
+                    Manage Users
+                </a>
+
+
+                <a
+                    href="{% url 'reports' %}"
+                    class="btn btn-success dashboard-btn"
+                >
+                    Reports
+                </a>
+
+
+                <a
+                    href="{% url 'search_complaints' %}"
+                    class="btn btn-info dashboard-btn"
+                >
+                    Search Complaints
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block scripts %}
+
+<script>
+
+    // =============================
+    // Complaint Status Pie Chart
+    // =============================
+
+    const ctx =
+        document.getElementById("statusChart");
+
+
+    new Chart(ctx, {
+
+        type: "pie",
+
+        data: {
+
+            labels: [
+                "Pending",
+                "Assigned",
+                "In Progress",
+                "Resolved",
+                "Rejected",
+                "Closed"
+            ],
+
+            datasets: [{
+
+                label: "Complaints",
+
+                data: [
+
+                    Number("{{ pending|default:0 }}"),
+
+                    Number("{{ assigned|default:0 }}"),
+
+                    Number("{{ progress|default:0 }}"),
+
+                    Number("{{ resolved|default:0 }}"),
+
+                    Number("{{ rejected|default:0 }}"),
+
+                    Number("{{ closed|default:0 }}")
+
+                ]
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true
+
+        }
+
+    });
+
+
+
+    // =============================
+    // Department-wise Bar Chart
+    // =============================
+
+    const departmentCtx =
+        document.getElementById("departmentChart");
+
+
+    new Chart(departmentCtx, {
+
+        type: "bar",
+
+        data: {
+
+            labels: [
+
+                {% for name in department_names %}
+
+                    "{{ name }}"
+
+                    {% if not forloop.last %},{% endif %}
+
+                {% endfor %}
+
+            ],
+
+            datasets: [{
+
+                label: "Complaints",
+
+                data: [
+
+                    {% for count in department_complaints %}
+
+                        {{ count }}
+
+                        {% if not forloop.last %},{% endif %}
+
+                    {% endfor %}
+
+                ]
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+
+                        stepSize: 1
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}
