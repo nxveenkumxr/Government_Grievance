@@ -1,10 +1,26 @@
-# CivicResolve
+# CivicConnect / CivicResolve
 
-**Public Grievance & Resolution Portal**
+**Real-Time Government Public Grievance Management Platform (Web + Native Android)**
 
-A clean, modern, and citizen-centric public grievance redressal and complaint lifecycle management platform built with Python, Django, and MySQL. CivicResolve enables citizens to voice civic concerns, track complaint resolution progress in real time, and hold public authorities accountable through a transparent workflow.
+A full-stack public grievance redressal and complaint lifecycle platform built with **Django, Django REST Framework, Django Channels (WebSockets), MySQL**, a responsive **Bootstrap 5 Web Portal**, and a **Native Kotlin Material 3 Android App** sharing one central backend and database.
 
-> **Note:** This is a portfolio demonstration project showcasing end-to-end full-stack web development with Django, role-based security, relational database design, and British English localization.
+---
+
+## Repository Structure
+
+```text
+Government_Grievance/
+├── grievance/              # Django backend, REST API v1, Channels WebSockets & Web Portal
+├── android/                # Native Kotlin Android app (com.civicresolve.app)
+├── releases/               # Downloadable Android APK build
+├── .github/workflows/      # CI validation workflow
+├── CIVICCONNECT_ARCHITECTURE.md
+├── CIVICCONNECT_API_DOCUMENTATION.md
+├── CIVICCONNECT_DATABASE_SCHEMA.md
+├── CIVICCONNECT_SECURITY_REPORT.md
+├── CIVICCONNECT_TEST_REPORT.md
+└── CIVICCONNECT_DEPLOYMENT_GUIDE.md
+```
 
 ---
 
@@ -35,10 +51,16 @@ A clean, modern, and citizen-centric public grievance redressal and complaint li
 - **JavaScript**: Pure Vanilla JS (ES6+) for interactive components, modals, toasts, and mobile drawer navigation.
 - **Iconography & Typography**: Bootstrap Icons, Plus Jakarta Sans, Outfit Google Fonts.
 
-### Backend
-- **Python**: Core programming language.
-- **Django**: Web framework providing robust ORM, authentication, CSRF security, forms, and view dispatching.
-- **ReportLab**: Dynamic vector PDF generation for official resolution dossiers.
+### Backend & Web
+- **Python 3.12+, Django, Django REST Framework**
+- **Django Channels + Daphne ASGI**: Authenticated WebSocket live status & notification updates (`/ws/updates/`)
+- **ReportLab**: Dynamic vector PDF report dossiers + CSV exports
+
+### Native Android (`android/`)
+- **Kotlin, XML + ViewBinding, Material Design 3** (Light & Dark themes, English & Tamil)
+- **Retrofit 2 + OkHttp + Gson** with JWT auth & auto token refresh
+- **Room Database + WorkManager** for offline drafts & sync queue
+- **GPS Capture, Geo-Tagged Media & Real-Time WebSockets**
 
 ### Database
 - **MySQL**: Relational database managing user roles, departmental boundaries, complaint records, audit logs, and notifications.
@@ -136,13 +158,27 @@ A clean, modern, and citizen-centric public grievance redressal and complaint li
 
 ## Android Kotlin Application (`android/`)
 
-The native Android app in `android/` connects directly to the shared Django `/api/v1/` REST API (with JWT Bearer authentication and automatic token refresh).
+The native Android app in `android/` connects directly to the shared Django `/api/v1/` REST & WebSocket backend (JWT Bearer authentication + automatic token refresh).
 
-1. Open `Government_Grievance/android` in **Android Studio**.
-2. Configure the backend URL in `android/gradle.properties`:
-   - **Android Emulator:** `civicresolve.apiBaseUrl=http://10.0.2.2:8000/api/v1/` (default)
-   - **Physical Android Device (same Wi-Fi):** `civicresolve.apiBaseUrl=http://<YOUR-LAN-IP>:8000/api/v1/`
-3. Run the Django server with `python manage.py runserver 0.0.0.0:8000` and ensure `ALLOWED_HOSTS` in `grievance/.env` includes your LAN IP.
+1. **Download Prebuilt APK:** [CivicConnect-app-debug.apk](releases/CivicConnect-app-debug.apk) *(or build from source below)*.
+2. Open `Government_Grievance/android` in **Android Studio**.
+3. Configure the backend URL in gitignored **`android/local.properties`** (leaving `android/gradle.properties` portable):
+   - **Android Emulator:** `http://10.0.2.2:8000/api/v1/` (default in `gradle.properties`)
+   - **Physical Android Device (same Wi-Fi):** add `civicresolve.apiBaseUrl=http://<YOUR-LAN-IP>:8000/api/v1/` to `android/local.properties` (never commit personal LAN IPs or keystores).
+   - You can also change the Server URL live from the **Login screen → Server URL**.
+4. Build & run unit tests from terminal:
+   ```bash
+   cd android
+   ./gradlew testDebugUnitTest assembleDebug
+   ```
+
+---
+
+## Security & Git Hygiene
+
+- All secrets (`SECRET_KEY`, `DB_PASSWORD`, SMTP passwords) are loaded exclusively from environment variables (`grievance/.env`, gitignored; see `grievance/.env.example`).
+- Local databases (`db.sqlite3*`, `backups/`, `media/`, `staticfiles/`), Android build folders, `local.properties`, and signing keystores (`keystore.properties`, `*.jks`, `*.keystore`) are excluded via `.gitignore`.
+- Release APKs enforce strict HTTPS (`civicresolve.prodBaseUrl`), RBAC permissions are enforced server-side on every Django view/API endpoint, and all complaint state transitions pass backend validation.
 
 ---
 

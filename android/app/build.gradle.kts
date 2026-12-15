@@ -13,6 +13,13 @@ val keystoreProps = Properties().apply {
     }
 }
 
+val localPropsFile = rootProject.file("local.properties")
+val localProps = Properties().apply {
+    if (localPropsFile.exists()) {
+        localPropsFile.inputStream().use { load(it) }
+    }
+}
+
 android {
     namespace = "com.civicresolve.app"
     compileSdk = 34
@@ -40,7 +47,8 @@ android {
 
     buildTypes {
         debug {
-            val devBaseUrl = (project.findProperty("civicresolve.apiBaseUrl") as String?)
+            val devBaseUrl = localProps.getProperty("civicresolve.apiBaseUrl")
+                ?: (project.findProperty("civicresolve.apiBaseUrl") as String?)
                 ?: "http://10.0.2.2:8000/api/v1/"
             buildConfigField("String", "BASE_URL", "\"$devBaseUrl\"")
         }

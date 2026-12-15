@@ -58,3 +58,23 @@ staticfiles/
 *.jks
 *.keystore
 google-services.json
+
+# Virtualenvs, coverage & caches
+.venv/
+htmlcov/
+.coverage
+.pytest_cache/
+dump.rdb
+
+# Keys, certificates & Firebase/Service credentials
+keystore.properties
+*.pem
+*.key
+firebase-adminsdk*.json
+serviceAccountKey.json
+
+# OS & patch leftovers
+Desktop.ini
+*.hprof
+*.orig
+*.rej

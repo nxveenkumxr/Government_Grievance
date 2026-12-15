@@ -128,7 +128,7 @@ class LoginActivity : AppCompatActivity() {
         val session = SessionManager(this)
         val input = EditText(this).apply {
             setText(session.getBaseUrl(BuildConfig.BASE_URL))
-            hint = "http://192.168.7.13:8000/api/v1/"
+            hint = "http://10.0.2.2:8000/api/v1/"
         }
         AlertDialog.Builder(this)
             .setTitle("Backend API URL")
