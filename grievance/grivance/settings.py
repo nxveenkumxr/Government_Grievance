@@ -147,7 +147,13 @@ else:
 DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.mysql')
 _mysql_url = os.getenv('MYSQL_URL', '').strip() or os.getenv('DATABASE_URL', '').strip()
 
-_mysql_ca = Path(os.getenv('DB_SSL_CA') or (BASE_DIR / 'certs' / 'ca.pem'))
+_mysql_ca = Path(
+    os.getenv('DB_SSL_CA')
+    or next(
+        (str(p) for p in (BASE_DIR / 'certs' / 'ca.pem', BASE_DIR.parent / 'certs' / 'ca.pem') if p.exists()),
+        str(BASE_DIR / 'certs' / 'ca.pem'),
+    )
+)
 
 
 def _build_mysql_options(host):
