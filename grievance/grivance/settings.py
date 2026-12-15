@@ -143,66 +143,124 @@ else:
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 
-# Database
-DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.mysql')
-_mysql_url = os.getenv('MYSQL_URL', '').strip() or os.getenv('DATABASE_URL', '').strip()
+# ==============================
+# DATABASE CONFIGURATION
+# ==============================
 
-_mysql_ca = Path(
-    os.getenv('DB_SSL_CA')
+DB_ENGINE = os.getenv(
+    "DB_ENGINE",
+    "django.db.backends.mysql"
+)
+
+MYSQL_URL = (
+    os.getenv("MYSQL_URL", "").strip()
+    or os.getenv("DATABASE_URL", "").strip()
+)
+
+MYSQL_CA = Path(
+    os.getenv("DB_SSL_CA")
     or next(
-        (str(p) for p in (BASE_DIR / 'certs' / 'ca.pem', BASE_DIR.parent / 'certs' / 'ca.pem') if p.exists()),
-        str(BASE_DIR / 'certs' / 'ca.pem'),
+        (
+            str(path)
+            for path in (
+                BASE_DIR / "certs" / "ca.pem",
+                BASE_DIR.parent / "certs" / "ca.pem",
+            )
+            if path.exists()
+        ),
+        str(BASE_DIR / "certs" / "ca.pem"),
     )
 )
 
 
-def _build_mysql_options(host):
-    opts = {
-        'charset': 'utf8mb4',
-        'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+def build_mysql_options(host):
+    options = {
+        "charset": "utf8mb4",
+        "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
     }
-    force_ssl = os.getenv('DB_SSL', '').lower() in ('true', '1', 'yes')
-    if _mysql_ca.exists() and (force_ssl or host not in ('localhost', '127.0.0.1', '')):
-        opts['ssl'] = {'ca': str(_mysql_ca)}
-    return opts
 
-if DB_ENGINE == 'django.db.backends.sqlite3':
+    force_ssl = os.getenv("DB_SSL", "").lower() in (
+        "true", "1", "yes"
+    )
+
+    if MYSQL_CA.exists() and (
+        force_ssl or host not in ("localhost", "127.0.0.1", "")
+    ):
+        options["ssl"] = {
+            "ca": str(MYSQL_CA)
+        }
+
+    return options
+
+
+# SQLite Configuration
+if DB_ENGINE == "django.db.backends.sqlite3":
+
     DATABASES = {
-        'default': {
-            'ENGINE': DB_ENGINE,
-            'NAME': os.getenv('DB_NAME', str(BASE_DIR / 'db.sqlite3')),
+        "default": {
+            "ENGINE": DB_ENGINE,
+            "NAME": os.getenv(
+                "DB_NAME",
+                str(BASE_DIR / "db.sqlite3")
+            ),
         }
     }
 
-elif _mysql_url.startswith('mysql'):
+
+# MySQL URL Configuration
+elif MYSQL_URL.startswith("mysql"):
+
     from urllib.parse import urlparse, unquote
 
-    _parsed = urlparse(_mysql_url)
-    _db_host = _parsed.hostname or 'localhost'
+    parsed = urlparse(MYSQL_URL)
+    db_host = parsed.hostname or "localhost"
 
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.mysql',
-            'NAME': unquote(_parsed.path.lstrip('/')) or 'government_grievance_db',
-            'USER': unquote(_parsed.username or 'root'),
-            'PASSWORD': unquote(_parsed.password or ''),
-            'HOST': _db_host,
-            'PORT': str(_parsed.port or 4000),
-            'OPTIONS': _build_mysql_options(_db_host),
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": unquote(parsed.path.lstrip("/"))
+            or "government_grievance_db",
+            "USER": unquote(parsed.username or "root"),
+            "PASSWORD": unquote(parsed.password or ""),
+            "HOST": db_host,
+            "PORT": str(parsed.port or 4000),
+            "OPTIONS": build_mysql_options(db_host),
         }
     }
 
+
+# MySQL Environment Variables Configuration
 else:
-    _db_host = os.getenv('DB_HOST') or os.getenv('MYSQLHOST', 'localhost')
+
+    db_host = (
+        os.getenv("DB_HOST")
+        or os.getenv("MYSQLHOST", "localhost")
+    )
+
     DATABASES = {
-        'default': {
-            'ENGINE': DB_ENGINE,
-            'NAME': os.getenv('DB_NAME') or os.getenv('MYSQLDATABASE', 'government_grievance_db'),
-            'USER': os.getenv('DB_USER') or os.getenv('MYSQLUSER', 'root'),
-            'PASSWORD': os.getenv('DB_PASSWORD') or os.getenv('MYSQLPASSWORD', ''),
-            'HOST': _db_host,
-            'PORT': os.getenv('DB_PORT') or os.getenv('MYSQLPORT', '4000'),
-            'OPTIONS': _build_mysql_options(_db_host),
+        "default": {
+            "ENGINE": DB_ENGINE,
+            "NAME": (
+                os.getenv("DB_NAME")
+                or os.getenv(
+                    "MYSQLDATABASE",
+                    "government_grievance_db"
+                )
+            ),
+            "USER": (
+                os.getenv("DB_USER")
+                or os.getenv("MYSQLUSER", "root")
+            ),
+            "PASSWORD": (
+                os.getenv("DB_PASSWORD")
+                or os.getenv("MYSQLPASSWORD", "")
+            ),
+            "HOST": db_host,
+            "PORT": (
+                os.getenv("DB_PORT")
+                or os.getenv("MYSQLPORT", "4000")
+            ),
+            "OPTIONS": build_mysql_options(db_host),
         }
     }
 
