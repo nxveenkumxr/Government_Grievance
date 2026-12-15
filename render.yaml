@@ -4,8 +4,8 @@ services:
     runtime: python
     rootDir: grievance
     plan: free
-    buildCommand: "./build.sh"
-    startCommand: "python manage.py migrate --noinput && daphne -b 0.0.0.0 -p $PORT grivance.asgi:application"
+    buildCommand: "bash build.sh"
+    startCommand: "bash start.sh"
     healthCheckPath: "/api/v1/departments/"
     envVars:
       - key: PYTHON_VERSION
@@ -19,10 +19,22 @@ services:
       - key: DB_HOST
         sync: false
       - key: DB_PORT
-        value: "3306"
+        value: "4000"
       - key: DB_NAME
         value: "government_grievance_db"
       - key: DB_USER
         sync: false
       - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL
+        value: "True"
+      - key: SEED_DEMO
+        value: "True"
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: "admin"
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: "admin@civicconnect.local"
+      - key: DJANGO_SUPERUSER_PHONE
+        value: "9999999999"
+      - key: DJANGO_SUPERUSER_PASSWORD
         sync: false
