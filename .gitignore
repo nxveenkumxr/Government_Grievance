@@ -53,6 +53,7 @@ staticfiles/
 
 # Android release / keystore / build outputs
 *.apk
+!releases/*.apk
 *.aab
 *.jks
 *.keystore
