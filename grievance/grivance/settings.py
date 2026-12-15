@@ -49,6 +49,21 @@ for _host in ('10.0.2.2', 'testserver'):
     if DEBUG and _host not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(_host)
 
+for _cloud_host in (os.getenv('RENDER_EXTERNAL_HOSTNAME', ''), os.getenv('RAILWAY_PUBLIC_DOMAIN', '')):
+    _cloud_host = _cloud_host.strip()
+    if _cloud_host and _cloud_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_cloud_host)
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()
+]
+for _cloud_host in (os.getenv('RENDER_EXTERNAL_HOSTNAME', ''), os.getenv('RAILWAY_PUBLIC_DOMAIN', '')):
+    _cloud_host = _cloud_host.strip()
+    if _cloud_host:
+        _origin = f"https://{_cloud_host}"
+        if _origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_origin)
+
 
 # Application definition
 
@@ -140,11 +155,11 @@ else:
     DATABASES = {
         'default': {
             'ENGINE': DB_ENGINE,
-            'NAME': os.getenv('DB_NAME', 'government_grievance_db'),
-            'USER': os.getenv('DB_USER', 'root'),
-            'PASSWORD': os.getenv('DB_PASSWORD', ''),
-            'HOST': os.getenv('DB_HOST', 'localhost'),
-            'PORT': os.getenv('DB_PORT', '3306'),
+            'NAME': os.getenv('DB_NAME') or os.getenv('MYSQLDATABASE', 'government_grievance_db'),
+            'USER': os.getenv('DB_USER') or os.getenv('MYSQLUSER', 'root'),
+            'PASSWORD': os.getenv('DB_PASSWORD') or os.getenv('MYSQLPASSWORD', ''),
+            'HOST': os.getenv('DB_HOST') or os.getenv('MYSQLHOST', 'localhost'),
+            'PORT': os.getenv('DB_PORT') or os.getenv('MYSQLPORT', '3306'),
             'OPTIONS': {
                 'charset': 'utf8mb4',
                 'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",

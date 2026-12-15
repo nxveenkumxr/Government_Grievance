@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: civicconnect-portal
+    runtime: python
+    rootDir: grievance
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "python manage.py migrate --noinput && daphne -b 0.0.0.0 -p $PORT grivance.asgi:application"
+    healthCheckPath: "/api/v1/departments/"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DB_ENGINE
+        value: "django.db.backends.mysql"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        value: "government_grievance_db"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
