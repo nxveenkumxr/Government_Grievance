@@ -143,12 +143,30 @@ else:
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.mysql')
+_mysql_url = os.getenv('MYSQL_URL', '').strip() or os.getenv('DATABASE_URL', '').strip()
 
 if DB_ENGINE == 'django.db.backends.sqlite3':
     DATABASES = {
         'default': {
             'ENGINE': DB_ENGINE,
             'NAME': os.getenv('DB_NAME', str(BASE_DIR / 'db.sqlite3')),
+        }
+    }
+elif _mysql_url.startswith('mysql'):
+    from urllib.parse import urlparse, unquote
+    _parsed = urlparse(_mysql_url)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': unquote(_parsed.path.lstrip('/')) or 'government_grievance_db',
+            'USER': unquote(_parsed.username or 'root'),
+            'PASSWORD': unquote(_parsed.password or ''),
+            'HOST': _parsed.hostname or 'localhost',
+            'PORT': str(_parsed.port or 3306),
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            },
         }
     }
 else:

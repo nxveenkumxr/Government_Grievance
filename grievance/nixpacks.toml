@@ -5,4 +5,4 @@ aptPkgs = ["...", "pkg-config", "default-libmysqlclient-dev", "gcc"]
 cmds = ["python manage.py collectstatic --noinput"]
 
 [start]
-cmd = "python manage.py migrate --noinput && daphne -b 0.0.0.0 -p $PORT grivance.asgi:application"
+cmd = "bash start.sh"
