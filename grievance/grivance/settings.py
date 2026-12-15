@@ -142,8 +142,23 @@ else:
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+
+# Database
 DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.mysql')
 _mysql_url = os.getenv('MYSQL_URL', '').strip() or os.getenv('DATABASE_URL', '').strip()
+
+_mysql_ca = Path(os.getenv('DB_SSL_CA') or (BASE_DIR / 'certs' / 'ca.pem'))
+
+
+def _build_mysql_options(host):
+    opts = {
+        'charset': 'utf8mb4',
+        'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+    }
+    force_ssl = os.getenv('DB_SSL', '').lower() in ('true', '1', 'yes')
+    if _mysql_ca.exists() and (force_ssl or host not in ('localhost', '127.0.0.1', '')):
+        opts['ssl'] = {'ca': str(_mysql_ca)}
+    return opts
 
 if DB_ENGINE == 'django.db.backends.sqlite3':
     DATABASES = {
@@ -152,39 +167,38 @@ if DB_ENGINE == 'django.db.backends.sqlite3':
             'NAME': os.getenv('DB_NAME', str(BASE_DIR / 'db.sqlite3')),
         }
     }
+
 elif _mysql_url.startswith('mysql'):
     from urllib.parse import urlparse, unquote
+
     _parsed = urlparse(_mysql_url)
+    _db_host = _parsed.hostname or 'localhost'
+
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
             'NAME': unquote(_parsed.path.lstrip('/')) or 'government_grievance_db',
             'USER': unquote(_parsed.username or 'root'),
             'PASSWORD': unquote(_parsed.password or ''),
-            'HOST': _parsed.hostname or 'localhost',
-            'PORT': str(_parsed.port or 3306),
-            'OPTIONS': {
-                'charset': 'utf8mb4',
-                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-            },
+            'HOST': _db_host,
+            'PORT': str(_parsed.port or 4000),
+            'OPTIONS': _build_mysql_options(_db_host),
         }
     }
+
 else:
+    _db_host = os.getenv('DB_HOST') or os.getenv('MYSQLHOST', 'localhost')
     DATABASES = {
         'default': {
             'ENGINE': DB_ENGINE,
             'NAME': os.getenv('DB_NAME') or os.getenv('MYSQLDATABASE', 'government_grievance_db'),
             'USER': os.getenv('DB_USER') or os.getenv('MYSQLUSER', 'root'),
             'PASSWORD': os.getenv('DB_PASSWORD') or os.getenv('MYSQLPASSWORD', ''),
-            'HOST': os.getenv('DB_HOST') or os.getenv('MYSQLHOST', 'localhost'),
-            'PORT': os.getenv('DB_PORT') or os.getenv('MYSQLPORT', '3306'),
-            'OPTIONS': {
-                'charset': 'utf8mb4',
-                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-            },
+            'HOST': _db_host,
+            'PORT': os.getenv('DB_PORT') or os.getenv('MYSQLPORT', '4000'),
+            'OPTIONS': _build_mysql_options(_db_host),
         }
     }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators

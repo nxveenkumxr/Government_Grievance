@@ -69,6 +69,7 @@ dump.rdb
 # Keys, certificates & Firebase/Service credentials
 keystore.properties
 *.pem
+!grievance/certs/ca.pem
 *.key
 firebase-adminsdk*.json
 serviceAccountKey.json
