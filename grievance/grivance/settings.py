@@ -147,9 +147,15 @@ else:
 # DATABASE CONFIGURATION
 # ==============================
 
+# Database
 DB_ENGINE = os.getenv(
     "DB_ENGINE",
     "django.db.backends.mysql"
+)
+EFFECTIVE_MYSQL_ENGINE = (
+    "grivance.db_backends.tidb"
+    if DB_ENGINE == "django.db.backends.mysql"
+    else DB_ENGINE
 )
 
 MYSQL_URL = (
@@ -217,7 +223,7 @@ elif MYSQL_URL.startswith("mysql"):
 
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.mysql",
+            "ENGINE": "grivance.db_backends.tidb",
             "NAME": unquote(parsed.path.lstrip("/"))
             or "government_grievance_db",
             "USER": unquote(parsed.username or "root"),
@@ -239,7 +245,7 @@ else:
 
     DATABASES = {
         "default": {
-            "ENGINE": DB_ENGINE,
+            "ENGINE": EFFECTIVE_MYSQL_ENGINE,
             "NAME": (
                 os.getenv("DB_NAME")
                 or os.getenv(
