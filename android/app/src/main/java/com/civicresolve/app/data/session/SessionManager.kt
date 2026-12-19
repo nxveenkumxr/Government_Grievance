@@ -64,12 +64,30 @@ class SessionManager(context: Context) {
         prefs.edit().putString(KEY_ACCESS, access).apply()
     }
 
-    fun getBaseUrl(defaultUrl: String): String =
-        settingsPrefs.getString(KEY_BASE_URL, null)?.takeIf { it.isNotBlank() } ?: defaultUrl
+    fun getBaseUrl(defaultUrl: String): String {
+        val saved = settingsPrefs.getString(KEY_BASE_URL, null)?.takeIf { it.isNotBlank() }
+        if (saved != null && defaultUrl.startsWith("https://") && isLocalDevUrl(saved)) {
+            clearBaseUrlOverride()
+            return defaultUrl
+        }
+        return saved ?: defaultUrl
+    }
 
     fun setBaseUrl(url: String) {
         val normalized = if (url.endsWith("/")) url else "$url/"
         settingsPrefs.edit().putString(KEY_BASE_URL, normalized).apply()
+    }
+
+    fun clearBaseUrlOverride() {
+        settingsPrefs.edit().remove(KEY_BASE_URL).apply()
+    }
+
+    private fun isLocalDevUrl(url: String): Boolean {
+        val lower = url.lowercase()
+        return lower.contains("://192.168.") ||
+            lower.contains("://10.0.2.2") ||
+            lower.contains("://127.0.0.1") ||
+            lower.contains("://localhost")
     }
 
     fun getLanguageCode(): String = settingsPrefs.getString(KEY_LANGUAGE, "en") ?: "en"

@@ -128,11 +128,11 @@ class LoginActivity : AppCompatActivity() {
         val session = SessionManager(this)
         val input = EditText(this).apply {
             setText(session.getBaseUrl(BuildConfig.BASE_URL))
-            hint = "http://10.0.2.2:8000/api/v1/"
+            hint = BuildConfig.BASE_URL
         }
         AlertDialog.Builder(this)
             .setTitle("Backend API URL")
-            .setMessage("Use 10.0.2.2 for Emulator or your PC Wi-Fi IP for a real phone.")
+            .setMessage("Cloud default: ${BuildConfig.BASE_URL}")
             .setView(input)
             .setPositiveButton("Save") { _, _ ->
                 val url = input.text.toString().trim()
@@ -143,6 +143,11 @@ class LoginActivity : AppCompatActivity() {
                 } else {
                     UiHelpers.toast(this, "URL must start with http:// or https://")
                 }
+            }
+            .setNeutralButton("Use Cloud Default") { _, _ ->
+                session.clearBaseUrlOverride()
+                ApiClient.reset()
+                UiHelpers.toast(this, "Reset to ${BuildConfig.BASE_URL}")
             }
             .setNegativeButton("Cancel", null)
             .show()

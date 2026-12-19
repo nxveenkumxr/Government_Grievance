@@ -49,15 +49,25 @@ for _host in ('10.0.2.2', 'testserver'):
     if DEBUG and _host not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(_host)
 
-for _cloud_host in (os.getenv('RENDER_EXTERNAL_HOSTNAME', ''), os.getenv('RAILWAY_PUBLIC_DOMAIN', '')):
+for _cloud_host in (
+    os.getenv('RENDER_EXTERNAL_HOSTNAME', ''),
+    os.getenv('RAILWAY_PUBLIC_DOMAIN', ''),
+    'civicconnect-portal.onrender.com' if not DEBUG else '',
+):
     _cloud_host = _cloud_host.strip()
     if _cloud_host and _cloud_host not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(_cloud_host)
 
+PUBLIC_BASE_URL = os.getenv('PUBLIC_BASE_URL', 'https://civicconnect-portal.onrender.com').rstrip('/')
+
 CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()
 ]
-for _cloud_host in (os.getenv('RENDER_EXTERNAL_HOSTNAME', ''), os.getenv('RAILWAY_PUBLIC_DOMAIN', '')):
+for _cloud_host in (
+    os.getenv('RENDER_EXTERNAL_HOSTNAME', ''),
+    os.getenv('RAILWAY_PUBLIC_DOMAIN', ''),
+    'civicconnect-portal.onrender.com' if not DEBUG else '',
+):
     _cloud_host = _cloud_host.strip()
     if _cloud_host:
         _origin = f"https://{_cloud_host}"
@@ -320,7 +330,23 @@ STORAGES = {
 
 
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", str(BASE_DIR / "media")))
+os.makedirs(MEDIA_ROOT, exist_ok=True)
+
+_s3_bucket = os.getenv("AWS_STORAGE_BUCKET_NAME", "").strip()
+USE_CLOUD_MEDIA = bool(_s3_bucket)
+if USE_CLOUD_MEDIA:
+    AWS_STORAGE_BUCKET_NAME = _s3_bucket
+    AWS_S3_ENDPOINT_URL = os.getenv("AWS_S3_ENDPOINT_URL", "").strip() or None
+    AWS_S3_REGION_NAME = os.getenv("AWS_S3_REGION_NAME", "auto")
+    AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "").strip()
+    AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "").strip()
+    AWS_S3_CUSTOM_DOMAIN = os.getenv("AWS_S3_CUSTOM_DOMAIN", "").strip() or None
+    AWS_QUERYSTRING_AUTH = os.getenv("AWS_QUERYSTRING_AUTH", "True").lower() in ("true", "1", "yes")
+    AWS_DEFAULT_ACL = None
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+    }
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 

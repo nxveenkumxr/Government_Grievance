@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -5,7 +6,8 @@ from rest_framework.views import APIView
 
 def build_openapi_spec(request=None):
     """Build OpenAPI 3.0.3 specification for CivicResolve REST API v1."""
-    server_url = request.build_absolute_uri("/").rstrip("/") if request else "http://127.0.0.1:8000"
+    fallback = getattr(settings, "PUBLIC_BASE_URL", "https://civicconnect-portal.onrender.com")
+    server_url = request.build_absolute_uri("/").rstrip("/") if request else fallback
     bearer = [{"bearerAuth": []}]
 
     return {

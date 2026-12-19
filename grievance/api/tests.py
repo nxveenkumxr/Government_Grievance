@@ -653,3 +653,10 @@ class CivicResolveAPITests(APITestCase):
                 department=self.dept_water, name="Drainage Overflow"
             ).exists()
         )
+
+    def test_public_health_endpoint(self):
+        self.client.credentials()
+        resp = self.client.get(reverse("api-health"))
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.data["status"], "ok")
+        self.assertEqual(resp.data["database"], "connected")

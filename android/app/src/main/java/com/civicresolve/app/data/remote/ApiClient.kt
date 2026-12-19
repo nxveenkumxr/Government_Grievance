@@ -61,9 +61,10 @@ object ApiClient {
             .addInterceptor(authInterceptor)
             .addInterceptor(logging)
             .authenticator(tokenAuthenticator)
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .writeTimeout(20, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .connectTimeout(45, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
             .build()
 
         return Retrofit.Builder()
@@ -78,7 +79,10 @@ object ApiClient {
             if (responseCount(response) >= 2) return null
             val refreshToken = session.getRefreshToken() ?: return null
 
-            val refreshClient = OkHttpClient.Builder().build()
+            val refreshClient = OkHttpClient.Builder()
+                .connectTimeout(45, TimeUnit.SECONDS)
+                .readTimeout(45, TimeUnit.SECONDS)
+                .build()
             val refreshApi = Retrofit.Builder()
                 .baseUrl(session.getBaseUrl(BuildConfig.BASE_URL))
                 .client(refreshClient)

@@ -59,6 +59,9 @@ class OfflineSyncWorker(
                         "Queued complaint '${item.title}' submitted as #$code.",
                         code
                     )
+                } else if (res.code() >= 500 || res.code() == 408 || res.code() == 429) {
+                    // Render cold start or temporary server busy — retry cleanly when server is ready
+                    anyTransientFailure = true
                 } else {
                     val msg = ApiErrorParser.parse(res.errorBody()?.string(), "Sync rejected (${res.code()})")
                     dao.updateSyncState(item.localId, "ERROR", msg)

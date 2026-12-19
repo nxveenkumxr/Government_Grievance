@@ -6,7 +6,7 @@ services:
     plan: free
     buildCommand: "bash build.sh"
     startCommand: "bash start.sh"
-    healthCheckPath: "/api/v1/departments/"
+    healthCheckPath: "/api/v1/health/"
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.7"
@@ -14,6 +14,8 @@ services:
         generateValue: true
       - key: DEBUG
         value: "False"
+      - key: PUBLIC_BASE_URL
+        value: "https://civicconnect-portal.onrender.com"
       - key: DB_ENGINE
         value: "django.db.backends.mysql"
       - key: DB_HOST

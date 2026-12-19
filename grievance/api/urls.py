@@ -26,6 +26,7 @@ from .views_auth import (
     SLAPolicyViewSet,
     SystemAuditLogListAPIView,
     SystemHealthAPIView,
+    PublicHealthAPIView,
     VerifyAccountOTPAPIView,
 )
 from .views_complaints import (
@@ -108,6 +109,7 @@ urlpatterns = [
     path("devices/register/", DeviceRegisterAPIView.as_view(), name="api-device-register"),
     path("devices/unregister/", DeviceUnregisterAPIView.as_view(), name="api-device-unregister"),
     path("audit-logs/", SystemAuditLogListAPIView.as_view(), name="api-audit-logs"),
+    path("health/", PublicHealthAPIView.as_view(), name="api-health"),
     path("system-health/", SystemHealthAPIView.as_view(), name="api-system-health"),
 
     # Notifications

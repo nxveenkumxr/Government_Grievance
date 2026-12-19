@@ -639,3 +639,25 @@ class SystemHealthAPIView(APIView):
                 },
             }
         )
+
+
+class PublicHealthAPIView(APIView):
+    """Lightweight public readiness probe verifying Django and TiDB/MySQL connectivity."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1")
+                db_ok = cursor.fetchone()[0] == 1
+            return Response(
+                {"status": "ok" if db_ok else "degraded", "database": "connected"},
+                status=status.HTTP_200_OK if db_ok else status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        except Exception as exc:
+            return Response(
+                {"status": "error", "database": "unavailable", "detail": str(exc)},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
